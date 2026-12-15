@@ -1,10 +1,11 @@
 ---
 import { Image } from 'astro:assets';
+import { Code } from 'astro:components';
+import stalker from '../../assets/demo/mist-stalker.png';
 import blade from '../../assets/demo/night-blade.png';
 import torch from '../../assets/demo/torch.webp';
-import stalker from '../../assets/demo/mist-stalker.png';
-import { Code } from 'astro:components';
 import AgentGallery from './AgentGallery.astro';
+
 const darkFormula = `$definition.base_damage +
 (load($self.location)?.dark ? " + 5" : "")`;
 const traitFormula = `$self.encountered
@@ -59,24 +60,27 @@ name: 火把
 
 <section
   id="authors"
-  class="authors-section pt-25 pb-20 bg-canvas px-0 max-md:py-[65px]"
+  class="bg-canvas px-0 pt-24 pb-20 max-md:py-16"
   aria-labelledby="authors-title"
 >
-  <div class="shell authors-layout grid grid-cols-[minmax(250px,_0.75fr)_minmax(0,_1.65fr)] gap-[clamp(35px,_5vw,_80px)] items-start max-lg:grid-cols-[minmax(210px,_0.65fr)_minmax(0,_1.35fr)] max-lg:gap-7.5 max-md:block">
-    <div class="authors-copy sticky top-[max(140px,_28vh)] pb-[35px] [&_h2]:text-[clamp(30px,_3vw,_40px)] [&_h2]:leading-[1.4] [&_h2]:tracking-[-0.035em] [&_h2]:font-semibold [&_h2_span]:block [&_h2_span]:mt-2 [&_h2_span]:text-accent max-lg:[&_h2]:text-[29px] max-md:static max-md:[&_h2]:text-[32px] motion-reduce:static [&_.authors-intro]:mt-[25px] [&_.authors-intro]:leading-[2] [&_.authors-intro]:text-pretty [&_.authors-link]:mt-7.5 [&_.authors-link]:pb-2 [&_.authors-link]:border-b [&_.authors-link]:border-b-line max-md:[&_h2_span]:ml-0 md:top-[max(105px,_16vh)]">
-      <h2 id="authors-title">
+  <div class="shell grid grid-cols-[minmax(250px,0.75fr)_minmax(0,1.65fr)] items-start gap-[clamp(35px,5vw,80px)] max-lg:grid-cols-[minmax(210px,0.65fr)_minmax(0,1.35fr)] max-lg:gap-8 max-md:block">
+    <div class="sticky top-[max(140px,28vh)] pb-9 md:top-[max(105px,16vh)] max-md:static motion-reduce:static">
+      <h2
+        id="authors-title"
+        class="text-[clamp(30px,3vw,40px)] leading-[1.4] font-semibold tracking-[-0.035em] max-lg:text-[29px] max-md:text-[32px]"
+      >
         自定义规则，
-        <span>创造你的玩法。</span>
+        <span class="mt-2 block text-accent">创造你的玩法。</span>
       </h2>
-      <p class="authors-intro text-[15px] leading-[1.95] text-muted max-w-72.5 mt-5.5 max-md:max-w-85">
+      <p class="mt-6 max-w-72.5 text-[15px] leading-[1.95] text-pretty text-muted max-md:max-w-85">
         自定义文档字段，引用相关资料，用表达式计算数值、控制信息展示。
       </p>
       <nav
-        class="authors-index [--active-step:0] relative grid mt-7.5 pl-[19px] border-l border-l-line [&_a]:flex [&_a]:items-center [&_a]:min-h-11 [&_a]:text-subtle [&_a]:text-[13px] [&_a]:[transition:color_400ms_ease,_transform_500ms_cubic-bezier(0.22,_1,_0.36,_1)] [&_a[aria-current='step']]:text-foreground [&_a[aria-current='step']]:[transform:translateX(8px)] [&_a:hover]:text-foreground max-md:grid-cols-[1fr_1fr] max-md:gap-[0_16px] max-md:pl-0 max-md:border-l-0 max-md:[&_a]:border-b max-md:[&_a]:border-b-line max-md:[&_a[aria-current='step']]:[transform:none] max-md:[&_a[aria-current='step']]:border-accent motion-reduce:[&_a]:[transition:none]"
+        class="authors-index relative mt-7.5 grid border-l border-l-line pl-4.5 [--active-step:0] max-md:grid-cols-2 max-md:gap-x-4 max-md:border-l-0 max-md:pl-0 [&_a]:flex [&_a]:min-h-11 [&_a]:items-center [&_a]:text-[13px] [&_a]:text-subtle [&_a]:transition-[color,transform] [&_a]:duration-400 [&_a]:ease-smooth [&_a:hover]:text-foreground [&_a[aria-current='step']]:translate-x-2 [&_a[aria-current='step']]:text-foreground max-md:[&_a]:border-b max-md:[&_a]:border-b-line max-md:[&_a[aria-current='step']]:translate-x-0 max-md:[&_a[aria-current='step']]:border-accent motion-reduce:[&_a]:transition-none"
         aria-label="模组能力索引"
       >
         <span
-          class="index-indicator absolute top-[9px] left-[-1px] w-0.5 h-6.5 bg-accent [transform:translateY(calc(var(--active-step)_*_44px))] [transition:transform_550ms_cubic-bezier(0.22,_1,_0.36,_1)] max-md:hidden motion-reduce:[transition:none]"
+          class="pointer-events-none absolute top-[9px] left-[-1px] h-6.5 w-0.5 translate-y-[calc(var(--active-step)*44px)] bg-accent transition-transform duration-500 ease-smooth max-md:hidden motion-reduce:transition-none"
           aria-hidden="true"
         ></span>
         {authorSteps.map((step, index) => (
@@ -91,62 +95,77 @@ name: 火把
       </nav>
       <a
         href="/docs/modules/compute/"
-        class="authors-link inline-flex gap-[25px] text-[12px] mt-[35px] text-muted hover:text-foreground max-md:mt-5"
+        class="mt-8 inline-flex gap-6 border-b border-b-line pb-2 text-xs text-muted transition-colors hover:border-accent hover:text-foreground max-md:mt-5"
       >
         了解计算字段 <span aria-hidden="true">↗</span>
       </a>
     </div>
 
-    <div class="authors-story min-w-0">
+    <div class="min-w-0">
       <article
-        class="author-scene min-h-165 pt-[65px] pb-[115px] flex flex-col justify-center [scroll-margin-top:110px] max-md:min-h-auto max-md:pt-[45px] max-md:pb-15 px-0 max-md:px-0"
+        class="flex min-h-160 scroll-mt-28 flex-col justify-center pt-14 pb-24 max-md:min-h-auto max-md:pt-11 max-md:pb-14"
         id="author-fields"
         data-author-scene="0"
+        data-reveal
         aria-labelledby="field-scene-title"
       >
-        <header class="scene-heading [&_>_span]:text-subtle [&_>_span]:text-[11px] [&_>_span]:tracking-[0.04em] [&_h3]:text-[21px] [&_h3]:leading-[1.5] [&_h3]:font-medium [&_h3]:mt-0 [&_h3]:tracking-[-0.02em] max-lg:[&_h3]:text-[18px]">
-          <h3 id="field-scene-title">DIY 物品的各种属性。</h3>
-        </header>
-        <div class="definition-flow grid grid-cols-[minmax(0,_1.05fr)_42px_minmax(0,_1fr)] items-center pt-10.5 pb-7 isolate max-lg:grid-cols-[minmax(0,_1fr)_22px_minmax(0,_1fr)] max-md:pt-7.5 max-md:gap-0 max-md:grid-cols-[minmax(0,_1fr)] px-2 max-lg:px-0 max-md:px-2">
-          <div
-            class="definition-card light:shadow-panel min-w-0 border border-line bg-surface shadow-[0_20px_45px_-32px_var(--color-shadow)] rounded-[3px] [transform:rotate(-3deg)] z-1 max-md:w-[92%] p-5 max-lg:p-[15px] max-md:p-5"
-            data-definition
+        <header>
+          <h3
+            id="field-scene-title"
+            class="text-[21px] leading-[1.5] font-medium tracking-[-0.02em] max-lg:text-[18px]"
           >
-            <div class="paper-heading flex items-center gap-[9px] pb-[17px] border-b border-b-line text-[11px] text-muted max-md:gap-[5px] max-md:text-[11px]">
-              <svg
-                class="size-4 shrink-0 text-accent"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
-                <path d="M14 2v6h6" />
-              </svg>
-              <span class="file-name min-w-0 wrap-anywhere font-mono text-[10px] max-md:text-[11px]">
-                types/物品.fields.toml
+            DIY 物品的各种属性。
+          </h3>
+        </header>
+        <div class="mt-8 grid grid-cols-[minmax(0,1.08fr)_36px_minmax(0,1fr)] items-center gap-y-4 max-lg:grid-cols-[minmax(0,1fr)_28px_minmax(0,1fr)] max-md:mt-6 max-md:grid-cols-1 max-md:gap-3">
+          <div class="surface-card min-w-0 overflow-hidden rounded-2xl">
+            <div class="flex items-center justify-between gap-3 border-b border-line bg-surface-raised/60 px-4 py-3">
+              <div class="flex min-w-0 items-center gap-2.5">
+                <span
+                  class="flex shrink-0 items-center gap-1.5"
+                  aria-hidden="true"
+                >
+                  <span class="size-2 rounded-full bg-foreground/15"></span>
+                  <span class="size-2 rounded-full bg-foreground/15"></span>
+                  <span class="size-2 rounded-full bg-foreground/15"></span>
+                </span>
+                <svg
+                  class="size-3.5 shrink-0 text-accent"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+                  <path d="M14 2v6h6" />
+                </svg>
+                <span class="truncate font-mono text-[11px] text-muted">
+                  types/物品.fields.toml
+                </span>
+              </div>
+              <span class="shrink-0 rounded-md border border-accent/25 bg-accent/10 px-1.5 py-0.5 font-mono text-[10px] font-medium text-accent">
+                TOML
               </span>
             </div>
-            <div class="formula-code schema-code pt-5.5 pb-5.5 [&_pre]:bg-transparent! [&_pre]:text-[11px] [&_pre]:leading-[1.9] [&_pre]:whitespace-pre-wrap [&_pre]:wrap-anywhere max-md:[&_pre]:text-[11px] pt-3 pb-0">
+            <div class="px-5 py-4 [&_pre]:bg-transparent! [&_pre]:text-[11px] [&_pre]:leading-[1.9] [&_pre]:whitespace-pre-wrap [&_pre]:wrap-anywhere">
               <Code code={fieldDefinition} lang="toml" theme="css-variables" />
             </div>
           </div>
+
           <div
-            class="flow-connector flex items-center origin-left text-accent z-2 [&_>_span]:flex-1 [&_>_span]:h-[1px] [&_>_span]:bg-accent [&_>_span]:opacity-[0.5] [&_b]:text-[17px] [&_b]:font-normal [&_b]:-ml-0.5 max-md:w-8.5 max-md:h-10.5 max-md:ml-[55%] max-md:[transform:rotate(90deg)]"
+            class="flex items-center justify-center text-accent max-md:py-0.5"
             aria-hidden="true"
-            data-connector
           >
-            <span></span>
-            <b>→</b>
+            <span class="grid size-7 place-items-center rounded-full border border-line bg-surface-raised/80 text-sm max-md:rotate-90">
+              →
+            </span>
           </div>
-          <div
-            class="entity-card light:bg-surface light:shadow-panel weapon-card min-w-0 border border-line bg-canvas shadow-[0_20px_45px_-32px_var(--color-shadow)] rounded-[3px] relative [transform:rotate(2deg)] min-h-85 [&_h4]:text-[23px] [&_h4]:font-medium [&_h4]:tracking-[0.09em] max-md:min-h-[315px] max-md:w-[85%] max-md:justify-self-end max-md:[&_h4]:text-[20px] [&_.weapon-art]:w-full [&_.weapon-art]:h-45 [&_.weapon-art]:mt-3 [&_.weapon-art]:mb-[15px] p-5 max-lg:p-[15px] max-md:p-5 [&_.weapon-art]:mx-auto"
-            data-entity
-          >
-            <div class="weapon-art mt-[5px] mb-[-5px] text-accent max-lg:w-[125px] max-md:w-37.5 max-md:h-[155px] [&_img]:object-contain mx-auto size-[155px] [&_svg]:size-full [&_img]:size-full">
+
+          <div class="min-w-0 rounded-2xl border border-line bg-surface p-5 shadow-panel sm:p-6">
+            <div class="mx-auto mb-3 flex h-40 w-full items-center justify-center [&_img]:size-full [&_img]:object-contain">
               <Image
                 src={blade}
                 format="webp"
@@ -159,11 +178,11 @@ name: 火把
                 decoding="async"
               />
             </div>
-            <h4>夜行刃</h4>
-            <p class="entity-subtitle text-subtle text-[10px] mt-1.5">
-              武器 · 单手剑
-            </p>
-            <dl class="entity-stats flex gap-[35px] mt-[19px] pt-3.5 border-t border-t-line [&_dt]:text-[9px] [&_dt]:text-muted [&_dd]:font-mono [&_dd]:font-normal [&_dd]:text-[21px] [&_dd]:leading-[normal] [&_dd]:mt-2 max-lg:gap-5 max-md:gap-4.5">
+            <h4 class="text-[22px] font-medium tracking-[0.06em] max-md:text-[20px]">
+              夜行刃
+            </h4>
+            <p class="mt-1 text-[11px] text-subtle">武器 · 单手剑</p>
+            <dl class="mt-5 flex gap-8 border-t border-line pt-4 max-lg:gap-5 [&_dd]:mt-1.5 [&_dd]:font-mono [&_dd]:text-[20px] [&_dd]:leading-none [&_dt]:text-[11px] [&_dt]:text-muted">
               <div>
                 <dt>基础伤害</dt>
                 <dd>1d6</dd>
@@ -175,60 +194,75 @@ name: 火把
             </dl>
           </div>
         </div>
-        <p class="scene-caption text-[12px] leading-[1.9] text-subtle mt-5 max-md:mt-1.5 max-md:text-[11px]">
+        <p class="mt-5 text-xs leading-[1.9] text-subtle max-md:mt-4 max-md:text-[11px]">
           定义字段和类型，再为每件物品填写对应的值。
         </p>
       </article>
 
       <article
-        class="author-scene min-h-165 pt-[65px] pb-[115px] flex flex-col justify-center [scroll-margin-top:110px] max-md:min-h-auto max-md:pt-[45px] max-md:pb-15 px-0 max-md:px-0"
+        class="flex min-h-160 scroll-mt-28 flex-col justify-center pt-14 pb-24 max-md:min-h-auto max-md:pt-11 max-md:pb-14"
         id="author-references"
         data-author-scene="1"
+        data-reveal
         aria-labelledby="link-scene-title"
       >
-        <header class="scene-heading [&_>_span]:text-subtle [&_>_span]:text-[11px] [&_>_span]:tracking-[0.04em] [&_h3]:text-[21px] [&_h3]:leading-[1.5] [&_h3]:font-medium [&_h3]:mt-0 [&_h3]:tracking-[-0.02em] max-lg:[&_h3]:text-[18px]">
-          <h3 id="link-scene-title">文档之间可以相互引用。</h3>
-        </header>
-        <div class="definition-flow grid grid-cols-[minmax(0,_1.05fr)_42px_minmax(0,_1fr)] items-center pt-10.5 pb-7 isolate max-lg:grid-cols-[minmax(0,_1fr)_22px_minmax(0,_1fr)] max-md:pt-7.5 max-md:gap-0 max-md:grid-cols-[minmax(0,_1fr)] px-2 max-lg:px-0 max-md:px-2">
-          <div
-            class="definition-card light:shadow-panel min-w-0 border border-line bg-surface shadow-[0_20px_45px_-32px_var(--color-shadow)] rounded-[3px] [transform:rotate(-3deg)] z-1 max-md:w-[92%] p-5 max-lg:p-[15px] max-md:p-5"
-            data-definition
+        <header>
+          <h3
+            id="link-scene-title"
+            class="text-[21px] leading-[1.5] font-medium tracking-[-0.02em] max-lg:text-[18px]"
           >
-            <div class="paper-heading flex items-center gap-[9px] pb-[17px] border-b border-b-line text-[11px] text-muted max-md:gap-[5px] max-md:text-[11px]">
-              <svg
-                class="size-4 shrink-0 text-accent"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
-                <path d="M14 2v6h6" />
-              </svg>
-              <span class="file-name min-w-0 wrap-anywhere font-mono text-[10px] max-md:text-[11px]">
-                物品/火把.md
+            文档之间可以相互引用。
+          </h3>
+        </header>
+        <div class="mt-8 grid grid-cols-[minmax(0,1.08fr)_36px_minmax(0,1fr)] items-center gap-y-4 max-lg:grid-cols-[minmax(0,1fr)_28px_minmax(0,1fr)] max-md:mt-6 max-md:grid-cols-1 max-md:gap-3">
+          <div class="surface-card min-w-0 overflow-hidden rounded-2xl">
+            <div class="flex items-center justify-between gap-3 border-b border-line bg-surface-raised/60 px-4 py-3">
+              <div class="flex min-w-0 items-center gap-2.5">
+                <span
+                  class="flex shrink-0 items-center gap-1.5"
+                  aria-hidden="true"
+                >
+                  <span class="size-2 rounded-full bg-foreground/15"></span>
+                  <span class="size-2 rounded-full bg-foreground/15"></span>
+                  <span class="size-2 rounded-full bg-foreground/15"></span>
+                </span>
+                <svg
+                  class="size-3.5 shrink-0 text-accent"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+                  <path d="M14 2v6h6" />
+                </svg>
+                <span class="truncate font-mono text-[11px] text-muted">
+                  物品/火把.md
+                </span>
+              </div>
+              <span class="shrink-0 rounded-md border border-accent-warm/30 bg-accent-warm/10 px-1.5 py-0.5 font-mono text-[10px] font-medium text-accent-warm">
+                Markdown
               </span>
             </div>
-            <div class="formula-code [&_pre]:bg-transparent! [&_pre]:text-[11px] [&_pre]:leading-[1.9] [&_pre]:whitespace-pre-wrap [&_pre]:wrap-anywhere max-md:[&_pre]:text-[11px] py-5.5">
+            <div class="px-5 py-5 [&_pre]:bg-transparent! [&_pre]:text-[11px] [&_pre]:leading-[1.9] [&_pre]:whitespace-pre-wrap [&_pre]:wrap-anywhere">
               <Code code={linkExample} lang="md" theme="css-variables" />
             </div>
           </div>
+
           <div
-            class="flow-connector flex items-center origin-left text-accent z-2 [&_>_span]:flex-1 [&_>_span]:h-[1px] [&_>_span]:bg-accent [&_>_span]:opacity-[0.5] [&_b]:text-[17px] [&_b]:font-normal [&_b]:-ml-0.5 max-md:w-8.5 max-md:h-10.5 max-md:ml-[55%] max-md:[transform:rotate(90deg)]"
+            class="flex items-center justify-center text-accent max-md:py-0.5"
             aria-hidden="true"
-            data-connector
           >
-            <span></span>
-            <b>→</b>
+            <span class="grid size-7 place-items-center rounded-full border border-line bg-surface-raised/80 text-sm max-md:rotate-90">
+              →
+            </span>
           </div>
-          <div
-            class="entity-card light:bg-surface light:shadow-panel reference-card min-w-0 border border-line bg-canvas shadow-[0_20px_45px_-32px_var(--color-shadow)] rounded-[3px] relative [transform:rotate(2deg)] min-h-85 [&_h4]:text-[23px] [&_h4]:font-medium [&_h4]:tracking-[0.09em] max-md:min-h-[315px] max-md:w-[85%] max-md:justify-self-end max-md:[&_h4]:text-[20px] [&_.entity-stats]:gap-4.5 [&_.entity-stats_dd]:text-[16px] [&_.reference-prose]:mt-5 [&_.reference-prose]:text-[12px] [&_.reference-prose]:leading-[1.9] p-5 max-lg:p-[15px] max-md:p-5"
-            data-entity
-          >
-            <div class="torch-art h-[155px] mt-3 mb-[15px] [&_img]:block [&_img]:object-contain mx-auto [&_img]:size-full">
+
+          <div class="relative min-w-0 rounded-2xl border border-line bg-surface p-5 shadow-panel sm:p-6">
+            <div class="mx-auto mb-3 flex h-36 w-full items-center justify-center [&_img]:size-full [&_img]:object-contain">
               <Image
                 src={torch}
                 format="webp"
@@ -241,11 +275,11 @@ name: 火把
                 decoding="async"
               />
             </div>
-            <h4>火把</h4>
-            <p class="entity-subtitle text-subtle text-[10px] mt-1.5">
-              消耗品 · 光源
-            </p>
-            <dl class="entity-stats flex gap-[35px] mt-[19px] pt-3.5 border-t border-t-line [&_dt]:text-[9px] [&_dt]:text-muted [&_dd]:font-mono [&_dd]:font-normal [&_dd]:text-[21px] [&_dd]:leading-[normal] [&_dd]:mt-2 max-lg:gap-5 max-md:gap-4.5">
+            <h4 class="text-[22px] font-medium tracking-[0.06em] max-md:text-[20px]">
+              火把
+            </h4>
+            <p class="mt-1 text-[11px] text-subtle">消耗品 · 光源</p>
+            <dl class="mt-4 flex gap-6 border-t border-line pt-4 max-lg:gap-4 [&_dd]:mt-1.5 [&_dd]:font-mono [&_dd]:text-[16px] [&_dd]:leading-none [&_dt]:text-[11px] [&_dt]:text-muted">
               <div>
                 <dt>照明范围</dt>
                 <dd>约 6 米</dd>
@@ -255,21 +289,20 @@ name: 火把
                 <dd>60 分钟</dd>
               </div>
             </dl>
-            <p class="reference-prose text-[13px] leading-[2.3] mt-7">
+            <p class="mt-5 text-[13px] leading-[1.9] text-foreground/90">
               点火、熄灭与燃烧余量详见{' '}
-              <span class="wiki-reference relative inline-block [&:hover_.wiki-tooltip]:visible [&:hover_.wiki-tooltip]:opacity-[1] [&:focus-within_.wiki-tooltip]:visible [&:focus-within_.wiki-tooltip]:opacity-[1]">
+              <span class="relative inline-block [&:focus-within_.wiki-tooltip]:visible [&:focus-within_.wiki-tooltip]:opacity-100 [&:hover_.wiki-tooltip]:visible [&:hover_.wiki-tooltip]:opacity-100">
                 <button
                   type="button"
-                  class="wiki-link cursor-pointer text-link border-b border-dashed border-b-accent leading-[1.7] [&_span]:text-[10px]"
+                  class="cursor-pointer border-b border-dashed border-b-accent leading-[1.7] text-link transition-colors hover:text-foreground [&_span]:text-[10px]"
                   data-item-open
                   aria-haspopup="dialog"
                   aria-controls="author-item-detail"
-                  disabled
                 >
                   光照 <span aria-hidden="true">↗</span>
                 </button>
                 <span
-                  class="wiki-tooltip absolute bottom-[calc(100%_+_10px)] -left-4.5 z-5 w-[175px] bg-surface-raised border border-line rounded-[4px] shadow-[0_8px_24px_-10px_var(--color-shadow)] invisible opacity-[0] pointer-events-none [&_strong]:block [&_strong]:text-[12px] [&_strong]:font-medium [&_>_span]:block [&_>_span]:text-[9px] [&_>_span]:text-muted [&_>_span]:mt-[5px] p-[13px]"
+                  class="wiki-tooltip pointer-events-none invisible absolute bottom-[calc(100%+10px)] -left-4 z-10 w-48 rounded-xl border border-line bg-surface-raised p-3.5 opacity-0 shadow-panel transition-opacity duration-200 [&_strong]:block [&_strong]:text-xs [&_strong]:font-medium [&_strong]:text-foreground [&_>_span]:mt-1.5 [&_>_span]:block [&_>_span]:text-[11px] [&_>_span]:leading-relaxed [&_>_span]:text-muted"
                   aria-hidden="true"
                 >
                   <strong>光照</strong>
@@ -278,75 +311,92 @@ name: 火把
               </span>
               。
             </p>
-            <div class="reference-path flex gap-2 text-subtle text-[9px] mt-6.5 pt-[15px] border-t border-t-line">
-              <span aria-hidden="true">↳</span>
-              <span>规则 / 光照</span>
+            <div class="mt-5 flex items-center justify-between gap-2 border-t border-line pt-3.5 text-[10px] text-subtle">
+              <span class="inline-flex items-center gap-1.5 font-mono">
+                <span aria-hidden="true">↳</span>
+                <span>规则 / 光照</span>
+              </span>
+              <span>悬停预览 · 点击查看规则</span>
             </div>
-            <p class="reference-hint text-[9px] text-subtle mt-4">
-              悬停预览 · 点击查看规则
-            </p>
           </div>
         </div>
-        <p class="scene-caption text-[12px] leading-[1.9] text-subtle mt-5 max-md:mt-1.5 max-md:text-[11px]">
+        <p class="mt-5 text-xs leading-[1.9] text-subtle max-md:mt-4 max-md:text-[11px]">
           在火把文档中写入 [[规则/光照]]，卡片正文会显示可点击的“光照”链接。
         </p>
       </article>
 
       <article
-        class="author-scene min-h-165 pt-[65px] pb-[115px] flex flex-col justify-center [scroll-margin-top:110px] max-md:min-h-auto max-md:pt-[45px] max-md:pb-15 px-0 max-md:px-0"
+        class="flex min-h-160 scroll-mt-28 flex-col justify-center pt-14 pb-24 max-md:min-h-auto max-md:pt-11 max-md:pb-14"
         id="author-compute"
         data-author-scene="2"
+        data-reveal
         aria-labelledby="dark-scene-title"
       >
-        <header class="scene-heading [&_>_span]:text-subtle [&_>_span]:text-[11px] [&_>_span]:tracking-[0.04em] [&_h3]:text-[21px] [&_h3]:leading-[1.5] [&_h3]:font-medium [&_h3]:mt-0 [&_h3]:tracking-[-0.02em] max-lg:[&_h3]:text-[18px]">
-          <h3 id="dark-scene-title">场景变暗，夜行刃的伤害 +5。</h3>
-        </header>
-        <div class="definition-flow grid grid-cols-[minmax(0,_1.05fr)_42px_minmax(0,_1fr)] items-center pt-10.5 pb-7 isolate max-lg:grid-cols-[minmax(0,_1fr)_22px_minmax(0,_1fr)] max-md:pt-7.5 max-md:gap-0 max-md:grid-cols-[minmax(0,_1fr)] px-2 max-lg:px-0 max-md:px-2">
-          <div
-            class="definition-card light:shadow-panel formula-card min-w-0 border border-line bg-surface shadow-[0_20px_45px_-32px_var(--color-shadow)] rounded-[3px] [transform:rotate(-3deg)] z-1 max-md:w-[92%] p-5 max-lg:p-[15px] max-md:p-5"
-            data-definition
+        <header>
+          <h3
+            id="dark-scene-title"
+            class="text-[21px] leading-[1.5] font-medium tracking-[-0.02em] max-lg:text-[18px]"
           >
-            <div class="paper-heading flex items-center gap-[9px] pb-[17px] border-b border-b-line text-[11px] text-muted max-md:gap-[5px] max-md:text-[11px]">
-              <svg
-                class="size-4 shrink-0 text-accent"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
-                <path d="M14 2v6h6" />
-              </svg>
-              <span class="file-name min-w-0 wrap-anywhere font-mono text-[10px] max-md:text-[11px]">
-                物品/夜行刃.toml
+            场景变暗，夜行刃的伤害 +5。
+          </h3>
+        </header>
+        <div class="mt-8 grid grid-cols-[minmax(0,1.08fr)_36px_minmax(0,1fr)] items-center gap-y-4 max-lg:grid-cols-[minmax(0,1fr)_28px_minmax(0,1fr)] max-md:mt-6 max-md:grid-cols-1 max-md:gap-3">
+          <div class="surface-card min-w-0 overflow-hidden rounded-2xl">
+            <div class="flex items-center justify-between gap-3 border-b border-line bg-surface-raised/60 px-4 py-3">
+              <div class="flex min-w-0 items-center gap-2.5">
+                <span
+                  class="flex shrink-0 items-center gap-1.5"
+                  aria-hidden="true"
+                >
+                  <span class="size-2 rounded-full bg-foreground/15"></span>
+                  <span class="size-2 rounded-full bg-foreground/15"></span>
+                  <span class="size-2 rounded-full bg-foreground/15"></span>
+                </span>
+                <svg
+                  class="size-3.5 shrink-0 text-accent"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+                  <path d="M14 2v6h6" />
+                </svg>
+                <span class="truncate font-mono text-[11px] text-muted">
+                  物品/夜行刃.toml
+                </span>
+              </div>
+              <span class="shrink-0 rounded-md border border-accent/25 bg-accent/10 px-1.5 py-0.5 font-mono text-[10px] font-medium text-accent">
+                TOML
               </span>
             </div>
-            <div class="formula-code [&_pre]:bg-transparent! [&_pre]:text-[11px] [&_pre]:leading-[1.9] [&_pre]:whitespace-pre-wrap [&_pre]:wrap-anywhere max-md:[&_pre]:text-[11px] py-5.5">
+            <div class="px-5 py-4 [&_pre]:bg-transparent! [&_pre]:text-[11px] [&_pre]:leading-[1.9] [&_pre]:whitespace-pre-wrap [&_pre]:wrap-anywhere">
               <Code code={darkDocument} lang="toml" theme="css-variables" />
             </div>
-            <details class="border-t border-line pt-3 pb-4 text-[10px] text-subtle">
-              <summary class="cursor-pointer hover:text-foreground">
+            <details class="border-t border-line bg-surface-raised/35 px-5 py-3 text-[11px] text-subtle">
+              <summary class="cursor-pointer transition-colors hover:text-foreground">
                 查看持有者的位置字段 · .types/角色.fields.toml
               </summary>
-              <div class="formula-code pt-3 [&_pre]:bg-transparent! [&_pre]:text-[11px] [&_pre]:leading-[1.9] [&_pre]:whitespace-pre-wrap [&_pre]:wrap-anywhere">
+              <div class="pt-3 [&_pre]:bg-transparent! [&_pre]:text-[11px] [&_pre]:leading-[1.9] [&_pre]:whitespace-pre-wrap [&_pre]:wrap-anywhere">
                 <Code code={darkFields} lang="toml" theme="css-variables" />
               </div>
             </details>
           </div>
+
           <div
-            class="flow-connector flex items-center origin-left text-accent z-2 [&_>_span]:flex-1 [&_>_span]:h-[1px] [&_>_span]:bg-accent [&_>_span]:opacity-[0.5] [&_b]:text-[17px] [&_b]:font-normal [&_b]:-ml-0.5 max-md:w-8.5 max-md:h-10.5 max-md:ml-[55%] max-md:[transform:rotate(90deg)]"
+            class="flex items-center justify-center text-accent max-md:py-0.5"
             aria-hidden="true"
-            data-connector
           >
-            <span></span>
-            <b>→</b>
+            <span class="grid size-7 place-items-center rounded-full border border-line bg-surface-raised/80 text-sm max-md:rotate-90">
+              →
+            </span>
           </div>
+
           <div
-            class="entity-card attack-card group relative min-w-0 overflow-hidden rounded-[3px] border border-line bg-surface p-5 shadow-panel [transform:rotate(2deg)] max-lg:p-[15px] max-md:w-[85%] max-md:justify-self-end max-md:p-5"
-            data-entity
+            class="group relative min-w-0 overflow-hidden rounded-2xl border border-line bg-surface p-5 shadow-panel sm:p-6"
             data-dark="true"
           >
             <div class="relative flex h-44 items-center justify-center overflow-hidden">
@@ -364,14 +414,15 @@ name: 火把
               />
             </div>
             <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
-              <h4 class="text-[22px] font-medium tracking-[0.08em]">夜行刃</h4>
+              <h4 class="text-[22px] font-medium tracking-[0.06em] max-md:text-[20px]">
+                夜行刃
+              </h4>
               <button
                 type="button"
-                class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-line px-3 py-1.5 text-[12px] text-muted transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent aria-pressed:border-accent/40 aria-pressed:bg-accent/10 aria-pressed:text-accent disabled:cursor-default"
+                class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-line px-3 py-1.5 text-xs text-muted transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent aria-pressed:border-accent/40 aria-pressed:bg-accent/10 aria-pressed:text-accent"
                 data-dark-toggle
                 aria-label="黑暗场景"
                 aria-pressed="true"
-                disabled
               >
                 <span
                   class="size-1.5 rounded-full bg-current"
@@ -381,9 +432,9 @@ name: 火把
               </button>
             </div>
             <div class="mt-5 border-t border-line pt-5">
-              <p class="text-[12px] text-muted">伤害</p>
+              <p class="text-xs text-muted">伤害</p>
               <p
-                class="mt-2 flex items-baseline gap-3 whitespace-nowrap font-mono text-[clamp(30px,3.5vw,44px)] font-medium leading-tight tracking-[-0.05em]"
+                class="mt-2 flex items-baseline gap-3 font-mono text-[clamp(30px,3.5vw,44px)] leading-tight font-medium tracking-[-0.05em] whitespace-nowrap"
                 role="status"
                 aria-live="polite"
                 aria-atomic="true"
@@ -399,61 +450,78 @@ name: 火把
             </div>
           </div>
         </div>
-        <p class="scene-caption text-[12px] leading-[1.9] text-subtle mt-5 max-md:mt-1.5 max-md:text-[11px]">
+        <p class="mt-5 text-xs leading-[1.9] text-subtle max-md:mt-4 max-md:text-[11px]">
           点击切换明暗，查看夜行刃在持有者所在场景中的伤害变化。
         </p>
       </article>
 
       <article
-        class="author-scene min-h-165 pt-[65px] pb-[115px] flex flex-col justify-center [scroll-margin-top:110px] max-md:min-h-auto max-md:pt-[45px] max-md:pb-15 px-0 max-md:px-0"
+        class="flex min-h-160 scroll-mt-28 flex-col justify-center pt-14 pb-24 max-md:min-h-auto max-md:pt-11 max-md:pb-14"
         id="author-reveal"
         data-author-scene="3"
+        data-reveal
         aria-labelledby="trait-scene-title"
       >
-        <header class="scene-heading [&_>_span]:text-subtle [&_>_span]:text-[11px] [&_>_span]:tracking-[0.04em] [&_h3]:text-[21px] [&_h3]:leading-[1.5] [&_h3]:font-medium [&_h3]:mt-0 [&_h3]:tracking-[-0.02em] max-lg:[&_h3]:text-[18px]">
-          <h3 id="trait-scene-title">点击遭遇，将未知特性揭示出来。</h3>
-        </header>
-        <div class="definition-flow grid grid-cols-[minmax(0,_1.05fr)_42px_minmax(0,_1fr)] items-center pt-10.5 pb-7 isolate max-lg:grid-cols-[minmax(0,_1fr)_22px_minmax(0,_1fr)] max-md:pt-7.5 max-md:gap-0 max-md:grid-cols-[minmax(0,_1fr)] px-2 max-lg:px-0 max-md:px-2">
-          <div
-            class="definition-card light:shadow-panel formula-card min-w-0 border border-line bg-surface shadow-[0_20px_45px_-32px_var(--color-shadow)] rounded-[3px] [transform:rotate(-3deg)] z-1 max-md:w-[92%] p-5 max-lg:p-[15px] max-md:p-5"
-            data-definition
+        <header>
+          <h3
+            id="trait-scene-title"
+            class="text-[21px] leading-[1.5] font-medium tracking-[-0.02em] max-lg:text-[18px]"
           >
-            <div class="paper-heading flex items-center gap-[9px] pb-[17px] border-b border-b-line text-[11px] text-muted max-md:gap-[5px] max-md:text-[11px]">
-              <svg
-                class="size-4 shrink-0 text-accent"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
-                <path d="M14 2v6h6" />
-              </svg>
-              <span class="file-name min-w-0 wrap-anywhere font-mono text-[10px] max-md:text-[11px]">
-                types/怪物.fields.toml
+            点击遭遇，将未知特性揭示出来。
+          </h3>
+        </header>
+        <div class="mt-8 grid grid-cols-[minmax(0,1.08fr)_36px_minmax(0,1fr)] items-center gap-y-4 max-lg:grid-cols-[minmax(0,1fr)_28px_minmax(0,1fr)] max-md:mt-6 max-md:grid-cols-1 max-md:gap-3">
+          <div class="surface-card min-w-0 overflow-hidden rounded-2xl">
+            <div class="flex items-center justify-between gap-3 border-b border-line bg-surface-raised/60 px-4 py-3">
+              <div class="flex min-w-0 items-center gap-2.5">
+                <span
+                  class="flex shrink-0 items-center gap-1.5"
+                  aria-hidden="true"
+                >
+                  <span class="size-2 rounded-full bg-foreground/15"></span>
+                  <span class="size-2 rounded-full bg-foreground/15"></span>
+                  <span class="size-2 rounded-full bg-foreground/15"></span>
+                </span>
+                <svg
+                  class="size-3.5 shrink-0 text-accent"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+                  <path d="M14 2v6h6" />
+                </svg>
+                <span class="truncate font-mono text-[11px] text-muted">
+                  types/怪物.fields.toml
+                </span>
+              </div>
+              <span class="shrink-0 rounded-md border border-accent/25 bg-accent/10 px-1.5 py-0.5 font-mono text-[10px] font-medium text-accent">
+                TOML
               </span>
             </div>
-            <div class="formula-code [&_pre]:bg-transparent! [&_pre]:text-[11px] [&_pre]:leading-[1.9] [&_pre]:whitespace-pre-wrap [&_pre]:wrap-anywhere max-md:[&_pre]:text-[11px] py-5.5">
+            <div class="px-5 py-5 [&_pre]:bg-transparent! [&_pre]:text-[11px] [&_pre]:leading-[1.9] [&_pre]:whitespace-pre-wrap [&_pre]:wrap-anywhere">
               <Code code={traitDefinition} lang="toml" theme="css-variables" />
             </div>
           </div>
+
           <div
-            class="flow-connector flex items-center origin-left text-accent z-2 [&_>_span]:flex-1 [&_>_span]:h-[1px] [&_>_span]:bg-accent [&_>_span]:opacity-[0.5] [&_b]:text-[17px] [&_b]:font-normal [&_b]:-ml-0.5 max-md:w-8.5 max-md:h-10.5 max-md:ml-[55%] max-md:[transform:rotate(90deg)]"
+            class="flex items-center justify-center text-accent max-md:py-0.5"
             aria-hidden="true"
-            data-connector
           >
-            <span></span>
-            <b>→</b>
+            <span class="grid size-7 place-items-center rounded-full border border-line bg-surface-raised/80 text-sm max-md:rotate-90">
+              →
+            </span>
           </div>
+
           <div
-            class="entity-card light:bg-surface light:shadow-panel creature-card min-w-0 border border-line bg-canvas shadow-[0_20px_45px_-32px_var(--color-shadow)] rounded-[3px] relative [transform:rotate(2deg)] min-h-85 [&_h4]:text-[23px] [&_h4]:font-medium [&_h4]:tracking-[0.09em] max-md:min-h-[315px] max-md:w-[85%] max-md:justify-self-end max-md:[&_h4]:text-[20px] [&[data-encountered='true']_.creature-art_img]:[filter:none] [&_.trait-states]:block [&_.trait-states]:min-h-[89px] [&_.trait-states]:mt-[17px] [&_.trait-states]:pt-[15px] p-5 max-lg:p-[15px] max-md:p-5"
-            data-entity
+            class="creature-card group relative min-w-0 overflow-hidden rounded-2xl border border-line bg-surface shadow-panel"
             data-encountered="false"
           >
-            <div class="creature-art -mx-5 -mt-5 overflow-hidden rounded-t-[3px] bg-[#111317] text-accent max-lg:-mx-[15px] max-lg:-mt-[15px] max-md:-mx-5 max-md:-mt-5 [&_img]:block [&_img]:w-full [&_img]:h-auto [&_img]:aspect-square [&_img]:object-cover [&_img]:[filter:brightness(0.38)_saturate(0.2)_blur(1.5px)] [&_img]:[transition:filter_550ms] motion-reduce:[&_img]:[transition:none]">
+            <div class="overflow-hidden bg-[#111317] [&_img]:block [&_img]:aspect-square [&_img]:h-auto [&_img]:w-full [&_img]:object-cover [&_img]:[filter:brightness(0.38)_saturate(0.2)_blur(1.5px)] [&_img]:transition-[filter] [&_img]:duration-500 group-data-[encountered=true]:[&_img]:filter-none motion-reduce:[&_img]:transition-none">
               <Image
                 src={stalker}
                 format="webp"
@@ -466,84 +534,94 @@ name: 火把
                 decoding="async"
               />
             </div>
-            <h4 class="mt-4">雾中潜伏者</h4>
-            <div
-              class="trait-states grid text-center mt-5.5 border-t border-t-line pt-5"
-              id="author-monster-trait"
-              role="status"
-              aria-live="polite"
-              aria-atomic="true"
-            >
-              <strong
-                class="unknown-trait mt-3.5 block font-mono text-[21px] font-medium tracking-[0.15em] text-subtle"
-                data-encounter-trait
+            <div class="p-5 sm:p-6">
+              <h4 class="text-[22px] font-medium tracking-[0.06em] max-md:text-[20px]">
+                雾中潜伏者
+              </h4>
+              <div
+                class="mt-4 grid min-h-20 place-items-center border-t border-line pt-4 text-center"
+                id="author-monster-trait"
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
               >
-                ？？？
-              </strong>
+                <strong
+                  class="block font-mono text-[21px] font-medium tracking-[0.15em] text-subtle"
+                  data-encounter-trait
+                >
+                  ？？？
+                </strong>
+              </div>
+              <button
+                type="button"
+                class="mt-4 flex min-h-10 w-full cursor-pointer items-center justify-center gap-2.5 rounded-lg bg-foreground px-3 py-2 text-xs font-medium text-canvas transition-colors hover:bg-foreground/85 disabled:cursor-default data-[complete]:border data-[complete]:border-line data-[complete]:bg-transparent data-[complete]:text-success"
+                data-encounter-button
+                aria-controls="author-monster-trait"
+              >
+                遭遇怪物 <span aria-hidden="true">→</span>
+              </button>
+              <noscript>
+                <p class="mt-3 text-[11px] text-subtle">
+                  启用 JavaScript 可体验：遭遇后，“？？？”变为“畏惧火焰”。
+                </p>
+              </noscript>
             </div>
-            <button
-              type="button"
-              class="encounter-button flex items-center justify-center gap-3 w-full min-h-10 mt-4.5 border border-accent rounded-[4px] bg-foreground text-canvas text-[12px] cursor-pointer [&[data-complete]]:bg-transparent [&[data-complete]]:text-foreground [&[data-complete]]:border-line hover:border-foreground disabled:cursor-default disabled:opacity-[0.5] [&[data-complete]:disabled]:opacity-[1] [&[data-complete]:disabled]:text-success py-[9px] px-3"
-              data-encounter-button
-              aria-controls="author-monster-trait"
-              disabled
-            >
-              遭遇怪物 <span aria-hidden="true">→</span>
-            </button>
-            <noscript>
-              <p class="reference-hint text-[9px] text-subtle mt-4">
-                启用 JavaScript 可体验：遭遇后，“？？？”变为“畏惧火焰”。
-              </p>
-            </noscript>
           </div>
         </div>
-        <p class="scene-caption text-[12px] leading-[1.9] text-subtle mt-5 max-md:mt-1.5 max-md:text-[11px]">
+        <p class="mt-5 text-xs leading-[1.9] text-subtle max-md:mt-4 max-md:text-[11px]">
           点击后先标记“已遭遇”，再揭示“畏惧火焰”。
         </p>
       </article>
+
       <article
-        class="author-scene building-scene min-h-165 pt-[65px] pb-[115px] flex flex-col justify-center [scroll-margin-top:110px] max-md:min-h-auto max-md:pt-[45px] max-md:pb-15 [&_.scene-caption]:pt-4.5 [&_.scene-caption]:border-t [&_.scene-caption]:border-t-line px-0 max-md:px-0"
+        class="flex min-h-160 scroll-mt-28 flex-col justify-center pt-14 pb-24 max-md:min-h-auto max-md:pt-11 max-md:pb-14"
         id="author-building"
         data-author-scene="4"
+        data-reveal
         aria-labelledby="building-scene-title"
       >
-        <header class="scene-heading [&_>_span]:text-subtle [&_>_span]:text-[11px] [&_>_span]:tracking-[0.04em] [&_h3]:text-[21px] [&_h3]:leading-[1.5] [&_h3]:font-medium [&_h3]:mt-0 [&_h3]:tracking-[-0.02em] max-lg:[&_h3]:text-[18px]">
-          <h3 id="building-scene-title">
+        <header>
+          <h3
+            id="building-scene-title"
+            class="text-[21px] leading-[1.5] font-medium tracking-[-0.02em] max-lg:text-[18px]"
+          >
             把设定和玩法告诉 AI，让它帮你编写模组。
           </h3>
-          <p class="building-intro max-w-130 mt-4 text-[14px] leading-[1.9] text-muted">
+          <p class="mt-4 max-w-130 text-sm leading-[1.9] text-muted">
             我们准备了模组创作 Skill。把设定和玩法告诉 AI
             智能体，让它替你实现人物、物品、场景和规则。
           </p>
         </header>
         <AgentGallery />
-        <p class="scene-caption text-[12px] leading-[1.9] text-subtle mt-5 max-md:mt-1.5 max-md:text-[11px]">
+        <p class="mt-5 border-t border-t-line pt-4.5 text-xs leading-[1.9] text-subtle max-md:mt-4 max-md:text-[11px]">
           搭配模组创作 Skill，支持大部分能读写文件的 AI 智能体。
         </p>
       </article>
     </div>
   </div>
+
   <dialog
     id="author-item-detail"
-    class="item-dialog fixed w-[min(380px,_calc(100vw_-_48px))] text-foreground bg-surface border border-line rounded-[8px] backdrop:bg-[#0009] [&_h3]:text-[28px] [&_h3]:mt-6 [&_.entity-stats_dd]:text-[16px] p-8 m-auto inset-0"
+    class="surface-card fixed inset-0 m-auto w-[min(400px,calc(100vw-32px))] rounded-2xl p-7 text-foreground backdrop:bg-black/65 backdrop:backdrop-blur-xs sm:p-8"
     aria-labelledby="author-item-name"
   >
     <form method="dialog">
       <button
-        class="item-close absolute top-3 right-4 text-[22px] text-muted cursor-pointer py-1 px-2"
+        class="absolute top-4 right-4 grid size-8 cursor-pointer place-items-center rounded-lg text-xl text-muted transition-colors hover:bg-surface-raised hover:text-foreground"
         aria-label="关闭光照规则"
       >
         ×
       </button>
     </form>
-    <p class="file-directory mt-[15px] font-mono font-normal text-[9px] leading-[normal] text-subtle">
-      规则 / 光照.md
-    </p>
-    <h3 id="author-item-name">光照</h3>
-    <p class="entity-subtitle text-subtle text-[10px] mt-1.5">
-      火把与其他光源 · 规则节选
-    </p>
-    <dl class="entity-stats flex gap-[35px] mt-[19px] pt-3.5 border-t border-t-line [&_dt]:text-[9px] [&_dt]:text-muted [&_dd]:font-mono [&_dd]:font-normal [&_dd]:text-[21px] [&_dd]:leading-[normal] [&_dd]:mt-2 max-lg:gap-5 max-md:gap-4.5">
+    <p class="font-mono text-[11px] text-subtle">规则 / 光照.md</p>
+    <h3
+      id="author-item-name"
+      class="mt-4 text-2xl font-semibold tracking-tight"
+    >
+      光照
+    </h3>
+    <p class="mt-1.5 text-xs text-subtle">火把与其他光源 · 规则节选</p>
+    <dl class="mt-5 flex gap-8 border-t border-line pt-4 [&_dd]:mt-1.5 [&_dd]:font-mono [&_dd]:text-base [&_dd]:leading-none [&_dt]:text-[11px] [&_dt]:text-muted">
       <div>
         <dt>火把照明范围</dt>
         <dd>约 6 米</dd>
@@ -553,58 +631,77 @@ name: 火把
         <dd>60 分钟</dd>
       </div>
     </dl>
-    <p class="item-description text-[13px] text-muted leading-[1.8] mt-6">
+    <p class="mt-5 text-[13px] leading-[1.85] text-muted">
       点燃或主动熄灭占一项行动。熄灭后不再消耗燃烧时间，重新点燃延续剩余时间；烧尽后不能再次使用。
     </p>
-    <p class="item-description text-[13px] text-muted leading-[1.8] mt-6">
+    <p class="mt-4 text-[13px] leading-[1.85] text-muted">
       同一场景且处于照明范围内的同伴可以共用光源。离开范围或光源熄灭后，按实际光照行动。
     </p>
   </dialog>
 </section>
 
 <script>
-  import {
-    gsap,
-    ScrollTrigger,
-    onPageAnimation,
-  } from '../../scripts/animation';
-  onPageAnimation(() => {
+  let cleanupAuthors: (() => void) | undefined;
+
+  function initForAuthors() {
+    cleanupAuthors?.();
+    cleanupAuthors = undefined;
+
     const section = document.querySelector<HTMLElement>('#authors');
-    if (section) {
-      const itemDialog = section.querySelector<HTMLDialogElement>(
-        '#author-item-detail',
-      )!;
-      const itemOpen =
-        section.querySelector<HTMLButtonElement>('[data-item-open]')!;
-      itemOpen.disabled = false;
-      itemOpen.addEventListener('click', () => itemDialog.showModal());
+    if (!section) return;
 
-      const encounterButton = section.querySelector<HTMLButtonElement>(
-        '[data-encounter-button]',
-      )!;
-      const creature =
-        section.querySelector<HTMLElement>('[data-encountered]')!;
-      const trait = section.querySelector<HTMLElement>(
-        '[data-encounter-trait]',
-      )!;
-      const attackCard = section.querySelector<HTMLElement>('[data-dark]')!;
-      const darkToggle =
-        section.querySelector<HTMLButtonElement>('[data-dark-toggle]')!;
-      const lightLabel =
-        section.querySelector<HTMLElement>('[data-light-label]')!;
-      const damageBonus = section.querySelector<HTMLElement>(
-        '[data-damage-bonus]',
-      )!;
-      darkToggle.disabled = false;
-      darkToggle.addEventListener('click', () => {
-        const dark = attackCard.dataset.dark !== 'true';
-        attackCard.dataset.dark = String(dark);
-        darkToggle.setAttribute('aria-pressed', String(dark));
-        lightLabel.textContent = dark ? '黑暗' : '明亮';
-        damageBonus.hidden = !dark;
+    const controller = new AbortController();
+    const { signal } = controller;
+    let revealTimer = 0;
+
+    // 1. 文档互引：点击打开光照规则弹窗
+    const itemDialog = section.querySelector<HTMLDialogElement>(
+      '#author-item-detail',
+    );
+    const itemOpen =
+      section.querySelector<HTMLButtonElement>('[data-item-open]');
+    if (itemDialog && itemOpen) {
+      itemOpen.addEventListener('click', () => itemDialog.showModal(), {
+        signal,
       });
+      itemDialog.addEventListener(
+        'click',
+        (event) => {
+          if (event.target === itemDialog) itemDialog.close();
+        },
+        { signal },
+      );
+    }
 
-      encounterButton.disabled = false;
+    // 2. 黑暗场景计算：明暗切换实时变更夜行刃伤害
+    const attackCard = section.querySelector<HTMLElement>('[data-dark]');
+    const darkToggle =
+      section.querySelector<HTMLButtonElement>('[data-dark-toggle]');
+    const lightLabel = section.querySelector<HTMLElement>('[data-light-label]');
+    const damageBonus = section.querySelector<HTMLElement>(
+      '[data-damage-bonus]',
+    );
+    if (attackCard && darkToggle && lightLabel && damageBonus) {
+      darkToggle.addEventListener(
+        'click',
+        () => {
+          const dark = attackCard.dataset.dark !== 'true';
+          attackCard.dataset.dark = String(dark);
+          darkToggle.setAttribute('aria-pressed', String(dark));
+          lightLabel.textContent = dark ? '黑暗' : '明亮';
+          damageBonus.hidden = !dark;
+        },
+        { signal },
+      );
+    }
+
+    // 3. 遭遇怪物：点击标记已遭遇并揭示特性
+    const encounterButton = section.querySelector<HTMLButtonElement>(
+      '[data-encounter-button]',
+    );
+    const creature = section.querySelector<HTMLElement>('[data-encountered]');
+    const trait = section.querySelector<HTMLElement>('[data-encounter-trait]');
+    if (encounterButton && creature && trait) {
       encounterButton.addEventListener(
         'click',
         () => {
@@ -616,31 +713,36 @@ name: 火把
           const reveal = () => {
             trait.textContent = '畏惧火焰';
             trait.className =
-              'revealed-trait mt-3.5 block text-[21px] font-medium tracking-[0.15em] text-accent max-md:text-[17px]';
+              'revealed-trait block text-[21px] font-medium tracking-[0.15em] text-accent max-md:text-[17px]';
           };
           if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             reveal();
           } else {
-            window.setTimeout(reveal, 450);
+            revealTimer = window.setTimeout(reveal, 450);
           }
         },
-        { once: true },
+        { signal, once: true },
       );
+    }
 
-      const scenes = Array.from(
-        section.querySelectorAll<HTMLElement>('[data-author-scene]'),
-      );
+    // 4. 左侧步骤索引平滑滚动与原生 IntersectionObserver 高亮
+    const scenes = Array.from(
+      section.querySelectorAll<HTMLElement>('[data-author-scene]'),
+    );
+    const indexNav = section.querySelector<HTMLElement>('.authors-index');
+    const indexLinks = Array.from(
+      section.querySelectorAll<HTMLAnchorElement>('[data-author-index]'),
+    );
 
-      const indexNav = section.querySelector<HTMLElement>('.authors-index')!;
-      const indexLinks = Array.from(
-        section.querySelectorAll<HTMLAnchorElement>('[data-author-index]'),
-      );
+    let observer: IntersectionObserver | undefined;
+    if (scenes.length && indexNav && indexLinks.length) {
       let activeIndex = -1;
-      const syncIndex = () => {
+      const syncActiveScene = () => {
         let next = 0;
         scenes.forEach((scene, index) => {
-          if (scene.getBoundingClientRect().top <= window.innerHeight * 0.48)
+          if (scene.getBoundingClientRect().top <= window.innerHeight * 0.48) {
             next = index;
+          }
         });
         if (next === activeIndex) return;
         activeIndex = next;
@@ -650,94 +752,51 @@ name: 火把
           else link.removeAttribute('aria-current');
         });
       };
-      ScrollTrigger.create({
-        trigger: section,
-        start: 'top bottom',
-        end: 'bottom top',
-        onUpdate: syncIndex,
-        onRefresh: syncIndex,
-      });
-      syncIndex();
-      indexLinks.forEach((link, index) => {
-        link.addEventListener('click', (event) => {
-          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
-            return;
-          event.preventDefault();
-          scenes[index]?.scrollIntoView({
-            behavior: window.matchMedia('(prefers-reduced-motion: reduce)')
-              .matches
-              ? 'instant'
-              : 'smooth',
-            block: 'start',
-          });
-        });
-      });
 
-      gsap.matchMedia().add(
-        {
-          desktop: '(min-width: 1024px)',
-          motion: '(prefers-reduced-motion: no-preference)',
-        },
-        (context) => {
-          if (!context.conditions?.motion) return;
-          const desktop = context.conditions.desktop;
-          scenes.forEach((scene) => {
-            const agentTiles =
-              scene.querySelectorAll<HTMLElement>('[data-agent-tile]');
-            if (agentTiles.length) {
-              gsap.fromTo(
-                agentTiles,
-                { y: 24, opacity: 0.2 },
-                {
-                  y: 0,
-                  opacity: 1,
-                  duration: 0.8,
-                  stagger: 0.04,
-                  ease: 'power2.out',
-                  scrollTrigger: {
-                    trigger: scene,
-                    start: 'top 85%',
-                    once: true,
-                  },
-                },
-              );
+      observer = new IntersectionObserver(syncActiveScene, {
+        rootMargin: '-15% 0px -45% 0px',
+        threshold: [0, 0.25, 0.5, 0.75, 1],
+      });
+      scenes.forEach((scene) => observer?.observe(scene));
+      syncActiveScene();
+
+      indexLinks.forEach((link, index) => {
+        link.addEventListener(
+          'click',
+          (event) => {
+            if (
+              event.metaKey ||
+              event.ctrlKey ||
+              event.shiftKey ||
+              event.altKey
+            ) {
               return;
             }
-            const definition =
-              scene.querySelector<HTMLElement>('[data-definition]')!;
-            const entity = scene.querySelector<HTMLElement>('[data-entity]')!;
-            const connector =
-              scene.querySelector<HTMLElement>('[data-connector]')!;
-            const timeline = gsap.timeline({
-              scrollTrigger: {
-                trigger: scene,
-                start: 'top 85%',
-                once: true,
-              },
+            event.preventDefault();
+            scenes[index]?.scrollIntoView({
+              behavior: window.matchMedia('(prefers-reduced-motion: reduce)')
+                .matches
+                ? 'instant'
+                : 'smooth',
+              block: 'start',
             });
-            timeline
-              .fromTo(
-                definition,
-                { x: desktop ? -70 : -20, y: 25, rotation: -6, opacity: 0.3 },
-                { x: 0, y: 0, rotation: -3, opacity: 1, duration: 0.4 },
-                0,
-              )
-              .fromTo(
-                connector,
-                { scaleX: 0, opacity: 0 },
-                { scaleX: 1, opacity: 1, duration: 0.25 },
-                0.2,
-              )
-              .fromTo(
-                entity,
-                { x: desktop ? -100 : -35, y: 35, rotation: -5, opacity: 0 },
-                { x: 0, y: 0, rotation: 2, opacity: 1, duration: 0.45 },
-                0.25,
-              );
-          });
-        },
-      );
+          },
+          { signal },
+        );
+      });
     }
+
+    cleanupAuthors = () => {
+      window.clearTimeout(revealTimer);
+      observer?.disconnect();
+      controller.abort();
+    };
+  }
+
+  document.addEventListener('astro:page-load', initForAuthors);
+  document.addEventListener('astro:before-swap', () => {
+    cleanupAuthors?.();
+    cleanupAuthors = undefined;
   });
 </script>
 
@@ -759,26 +818,6 @@ name: 火把
   }
   @media (prefers-reduced-motion: reduce) {
     .creature-card[data-encountered='true'] .revealed-trait {
-      animation: none;
-    }
-  }
-  .condition-label code[data-marked] {
-    animation: encounter-mark 450ms ease-out;
-  }
-  @keyframes encounter-mark {
-    0% {
-      box-shadow: 0 0 0 0 transparent;
-    }
-    40% {
-      box-shadow: 0 0 0 6px
-        color-mix(in srgb, var(--color-success) 20%, transparent);
-    }
-    100% {
-      box-shadow: 0 0 0 10px transparent;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .condition-label code[data-marked] {
       animation: none;
     }
   }

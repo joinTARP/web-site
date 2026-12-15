@@ -1,387 +1,352 @@
-import {
-  gsap,
-  reducedMotion,
-  ScrollTrigger,
-  onPageAnimation,
-} from './animation';
+const prefersReducedMotion = () =>
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function initHero() {
-  const hero = document.querySelector<HTMLElement>('[data-hero]');
-  if (!hero) return;
+const supportsFineHover = () =>
+  window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-  gsap.to(hero.querySelectorAll('[data-intro]'), {
-    opacity: 1,
-    y: 0,
-    duration: 0.85,
-    ease: 'expo.out',
-    stagger: 0.075,
-  });
-}
+const clamp = (value: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, value));
 
-async function initHeroScreenshot(context: gsap.Context) {
-  const screenshot = document.querySelector<HTMLElement>(
-    '[data-hero-screenshot]',
-  );
-  const container = screenshot?.parentElement;
-  if (!screenshot || !container) return;
-
-  // 初始倾斜由组件样式提供；图片就绪后才允许滚动触发翻正。
-  await Promise.all([
-    document.fonts.ready,
-    ...Array.from(screenshot.querySelectorAll('img'))
-      .filter((image) => getComputedStyle(image).display !== 'none')
-      .map((image) => image.decode().catch(() => undefined)),
-  ]);
-
-  if (!screenshot.isConnected) return;
-  context.add(() => {
-    gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-      const flip = gsap.to(screenshot, {
-        rotationX: 0,
-        scale: 1,
-        y: 0,
-        duration: 1.4,
-        ease: 'power2.out',
-        scrollTrigger: {
-          trigger: container,
-          // 大屏上截图已在首屏内，也要向下滚动后才触发。
-          start: () =>
-            Math.max(
-              96,
-              container.getBoundingClientRect().top +
-                window.scrollY -
-                window.innerHeight * 0.8,
-            ),
-          once: true,
-        },
-      });
-      // 已恢复到触发点之后时，直接呈现终态，再显示图片。
-      if (flip.scrollTrigger && window.scrollY >= flip.scrollTrigger.start) {
-        flip.progress(1);
-      }
-      gsap.set(screenshot, { visibility: 'visible' });
-    });
-  });
-}
+let spotlightDispose: (() => void) | undefined;
+let companionDispose: (() => void) | undefined;
 
 function initHeroSpotlight() {
+  spotlightDispose?.();
+  spotlightDispose = undefined;
+
+  if (prefersReducedMotion() || !supportsFineHover()) return;
+
   const hero = document.querySelector<HTMLElement>('[data-hero]');
   const light = hero?.querySelector<HTMLElement>('[data-hero-light]');
   const ambient = hero?.querySelector<HTMLElement>('[data-hero-ambient]');
   if (!hero || !light || !ambient) return;
 
-  gsap
-    .matchMedia()
-    .add(
-      '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)',
-      () => {
-        const xTo = gsap.quickTo(light, 'x', {
-          duration: 0.85,
-          ease: 'power3.out',
-        });
-        const yTo = gsap.quickTo(light, 'y', {
-          duration: 0.85,
-          ease: 'power3.out',
-        });
-        const ambientXTo = gsap.quickTo(ambient, 'x', {
-          duration: 1.2,
-          ease: 'power3.out',
-        });
-        const ambientYTo = gsap.quickTo(ambient, 'y', {
-          duration: 1.2,
-          ease: 'power3.out',
-        });
-        const reset = () => {
-          xTo(0);
-          yTo(0);
-          ambientXTo(0);
-          ambientYTo(0);
-        };
-        const move = (event: PointerEvent) => {
-          if (event.pointerType !== 'mouse' && event.pointerType !== 'pen')
-            return;
-          const rect = hero.getBoundingClientRect();
-          if (event.clientY < rect.top || event.clientY > rect.bottom) {
-            reset();
-            return;
-          }
-          // 光晕跟随大范围位置，光带只做小幅偏移；仅更新 transform。
-          const x = event.clientX - rect.left - rect.width * 0.5;
-          const y = event.clientY - rect.top - rect.height * 0.35;
-          xTo(x * 0.8);
-          yTo(y * 0.65);
-          ambientXTo(x * 0.08);
-          ambientYTo(y * 0.04);
-        };
-        window.addEventListener('pointermove', move, { passive: true });
-        document.documentElement.addEventListener('pointerleave', reset);
-        window.addEventListener('blur', reset);
-        window.addEventListener('resize', reset);
-        return () => {
-          window.removeEventListener('pointermove', move);
-          document.documentElement.removeEventListener('pointerleave', reset);
-          window.removeEventListener('blur', reset);
-          window.removeEventListener('resize', reset);
-        };
-      },
-    );
-}
+  const controller = new AbortController();
+  const { signal } = controller;
 
-// 正文在 HTML 中完整输出；动效只改写视觉副本，读屏不逐字播报。
-function createCompanionDialogue(section: HTMLElement) {
-  const text = section.querySelector<HTMLElement>('[data-companion-dialogue]');
-  const bubble = text?.closest<HTMLElement>('.companion-character-quote');
-  if (!text || !bubble) return;
-  const fullText = text.dataset.dialogueText || text.textContent || '';
-  const characters = Array.from(fullText);
-  let timer = 0;
-  let started = false;
-  let cursor = 0;
-  const stop = () => {
-    window.clearTimeout(timer);
-    bubble.removeAttribute('data-typing');
-    text.removeAttribute('data-typing');
+  let targetX = 0;
+  let targetY = 0;
+  let currentX = 0;
+  let currentY = 0;
+  let frame = 0;
+
+  const tick = () => {
+    currentX += (targetX - currentX) * 0.09;
+    currentY += (targetY - currentY) * 0.09;
+
+    light.style.transform = `translate3d(${currentX * 0.75}px, calc(-50% + ${currentY * 0.6}px), 0)`;
+    ambient.style.transform = `translate3d(${currentX * 0.06}px, ${currentY * 0.035}px, 0)`;
+
+    if (
+      Math.abs(targetX - currentX) > 0.25 ||
+      Math.abs(targetY - currentY) > 0.25
+    ) {
+      frame = requestAnimationFrame(tick);
+    } else {
+      frame = 0;
+    }
   };
+
+  const schedule = () => {
+    if (!frame) frame = requestAnimationFrame(tick);
+  };
+
   const reset = () => {
-    stop();
-    started = false;
-    cursor = 0;
-    text.textContent = '';
+    targetX = 0;
+    targetY = 0;
+    schedule();
   };
-  const type = () => {
-    const character = characters[cursor++];
-    text.textContent = characters.slice(0, cursor).join('');
-    if (cursor >= characters.length) {
-      stop();
+
+  const move = (event: PointerEvent) => {
+    if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+    const rect = hero.getBoundingClientRect();
+    if (event.clientY < rect.top || event.clientY > rect.bottom) {
+      reset();
       return;
     }
-    timer = window.setTimeout(type, /[，。！？]/.test(character) ? 180 : 65);
+    targetX = event.clientX - rect.left - rect.width * 0.5;
+    targetY = event.clientY - rect.top - rect.height * 0.35;
+    schedule();
   };
-  reset();
-  return {
-    play() {
-      if (started) return;
-      started = true;
-      bubble.setAttribute('data-typing', '');
-      text.setAttribute('data-typing', '');
-      type();
-    },
-    reset,
-    dispose() {
-      stop();
-      text.textContent = fullText;
-    },
+
+  window.addEventListener('pointermove', move, { passive: true, signal });
+  document.documentElement.addEventListener('pointerleave', reset, { signal });
+  window.addEventListener('blur', reset, { signal });
+  window.addEventListener('resize', reset, { signal });
+
+  spotlightDispose = () => {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    controller.abort();
   };
 }
 
-function initCompanionAssembly() {
-  const media = gsap.matchMedia();
-  media.add(
-    {
-      desktop: '(min-width: 768px)',
-      mobile: '(max-width: 767px)',
-      motion: '(prefers-reduced-motion: no-preference)',
-    },
-    (context) => {
-      if (!context.conditions?.motion) return;
-      const desktop = context.conditions.desktop;
-      const dialogueDisposers: Array<() => void> = [];
-      gsap.utils
-        .toArray<HTMLElement>('[data-companion-assembly]')
-        .forEach((section) => {
-          const visual = section.querySelector<HTMLElement>(
-            '[data-companion-visual]',
-          );
-          const copy = section.querySelector<HTMLElement>(
-            '[data-companion-copy]',
-          );
-          const glow = section.querySelector<HTMLElement>(
-            '[data-companion-glow]',
-          );
-          const portrait = section.querySelector<HTMLElement>(
-            '[data-companion-portrait]',
-          );
-          const quote = section.querySelector<HTMLElement>(
-            '[data-companion-quote]',
-          );
-
-          const dialogue = createCompanionDialogue(section);
-          if (dialogue) dialogueDisposers.push(() => dialogue.dispose());
-
-          // 分层登场：苏棠立绘携同源模糊光晕浮现，随后弹出聊天气泡并逐字输出台词。
-          const timeline = gsap.timeline({ paused: true });
-
-          if (copy) {
-            const copyItems = copy.querySelectorAll<HTMLElement>('h2, p, a');
-            timeline.fromTo(
-              copyItems.length ? copyItems : copy,
-              {
-                opacity: 0,
-                y: 24,
-              },
-              {
-                opacity: 1,
-                y: 0,
-                duration: 0.44,
-                stagger: 0.07,
-                ease: 'power2.out',
-              },
-              0,
-            );
-          }
-
-          if (portrait) {
-            timeline.fromTo(
-              portrait,
-              {
-                opacity: 0,
-                x: desktop ? 24 : 10,
-                y: desktop ? 48 : 32,
-                scale: 0.93,
-                transformOrigin: '50% 90%',
-              },
-              {
-                opacity: 1,
-                x: 0,
-                y: 0,
-                scale: 1,
-                duration: 0.72,
-                ease: 'power2.out',
-              },
-              0.06,
-            );
-          }
-
-          if (glow) {
-            timeline.fromTo(
-              glow,
-              { opacity: 0, scale: 0.78 },
-              { opacity: 1, scale: 1, duration: 0.78, ease: 'sine.out' },
-              0.12,
-            );
-          }
-
-          if (quote) {
-            timeline.fromTo(
-              quote,
-              {
-                opacity: 0,
-                x: desktop ? 16 : 0,
-                y: 24,
-                scale: 0.92,
-                transformOrigin: '24% 0%',
-              },
-              {
-                opacity: 1,
-                x: 0,
-                y: 0,
-                scale: 1,
-                duration: 0.48,
-                ease: 'back.out(1.4)',
-              },
-              0.42,
-            );
-          }
-
-          // 台词气泡入场后即开始打字，兼容锚点跳转与刷新恢复位置。
-          const updateDialogue = () => {
-            const progress = timeline.progress();
-            if (progress >= 0.62) dialogue?.play();
-            else if (
-              progress <= 0.08 &&
-              (timeline.scrollTrigger?.progress || 0) <= 0.08
-            )
-              dialogue?.reset();
-          };
-          timeline.eventCallback('onUpdate', updateDialogue);
-          // 先组装完整动画，再绑定滚动，避免恢复到区域下方时初始样式覆盖终态。
-          const trigger = ScrollTrigger.create({
-            animation: timeline,
-            trigger: visual || section,
-            start: 'top 88%',
-            end: desktop ? 'top 24%' : 'top 36%',
-            scrub: 0.65,
-            onRefresh(self) {
-              self.getTween()?.progress(1);
-              timeline.progress(self.progress);
-              updateDialogue();
-            },
-          });
-          // pageshow 后一帧读取浏览器恢复的位置，包括前进、后退恢复。
-          let frame = 0;
-          const syncRestoredPosition = () => {
-            cancelAnimationFrame(frame);
-            frame = requestAnimationFrame(() => trigger.refresh());
-          };
-          window.addEventListener('pageshow', syncRestoredPosition);
-          if (document.readyState === 'complete') syncRestoredPosition();
-          dialogueDisposers.push(() => {
-            cancelAnimationFrame(frame);
-            window.removeEventListener('pageshow', syncRestoredPosition);
-          });
-          updateDialogue();
-        });
-      return () => dialogueDisposers.forEach((dispose) => dispose());
-    },
-  );
-}
-
-function initCompanionDetails() {
-  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-    const cleanup: Array<() => void> = [];
-    gsap.utils
-      .toArray<HTMLElement>('[data-companion-detail]')
-      .forEach((detail) => {
-        const fade = gsap.fromTo(
-          detail,
-          { opacity: 0 },
-          {
-            opacity: 1,
-            duration: 0.55,
-            ease: 'power2.out',
-            scrollTrigger: { trigger: detail, start: 'top 90%', once: true },
-          },
-        );
-        // 键盘聚焦时立即展示，避免焦点落在尚未显现的控件上。
-        const showForFocus = () => {
-          fade.scrollTrigger?.disable(false);
-          fade.progress(1).pause();
-        };
-        detail.addEventListener('focusin', showForFocus);
-        cleanup.push(() => detail.removeEventListener('focusin', showForFocus));
-      });
-    return () => cleanup.forEach((dispose) => dispose());
-  });
-}
-
-function initFaq() {
-  let refreshTimer = 0;
-  document.querySelectorAll('[data-faq] details').forEach((details) => {
-    details.addEventListener('toggle', () => {
-      // 切换问题会同时触发打开和关闭；答案过渡结束后只刷新一次布局。
-      window.clearTimeout(refreshTimer);
-      refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 420);
-    });
-  });
-  return () => window.clearTimeout(refreshTimer);
-}
-
-onPageAnimation((context) => {
-  if (!document.querySelector('[data-hero]')) return;
-  const body = document.body;
-  initHeroScreenshot(context);
-  initHeroSpotlight();
-  initCompanionAssembly();
-  initCompanionDetails();
-  if (!reducedMotion) {
-    document.fonts.ready.then(() => {
-      if (!body.isConnected) return;
-      context.add(() => {
-        initHero();
-        const disposeFaq = initFaq();
-        ScrollTrigger.refresh();
-        return disposeFaq;
-      });
-    });
+function parseDialogueLines(el: HTMLElement): string[] {
+  const raw = el.dataset.dialogueLines;
+  if (raw) {
+    try {
+      const parsed: unknown = JSON.parse(raw);
+      if (
+        Array.isArray(parsed) &&
+        parsed.length > 0 &&
+        parsed.every((item): item is string => typeof item === 'string')
+      ) {
+        return parsed;
+      }
+    } catch {
+      /* 台词序列化异常时回退到单条文本 */
+    }
   }
-});
+  const fallback = el.dataset.dialogueText || el.textContent?.trim() || '';
+  return fallback ? [fallback] : [];
+}
+
+function initCompanionStage() {
+  companionDispose?.();
+  companionDispose = undefined;
+
+  const assembly = document.querySelector<HTMLElement>(
+    '[data-companion-assembly]',
+  );
+  if (!assembly) return;
+
+  const visual = assembly.querySelector<HTMLElement>('[data-companion-visual]');
+  const quote = assembly.querySelector<HTMLElement>('[data-companion-quote]');
+  const dialogue = assembly.querySelector<HTMLElement>(
+    '[data-companion-dialogue]',
+  );
+  const srText = assembly.querySelector<HTMLElement>('[data-companion-sr]');
+  const pingBtn = assembly.querySelector<HTMLButtonElement>(
+    '[data-companion-ping]',
+  );
+
+  const reduced = prefersReducedMotion();
+  const canAnimate =
+    !reduced && document.documentElement.hasAttribute('data-animate');
+  const lines = dialogue ? parseDialogueLines(dialogue) : [];
+
+  const controller = new AbortController();
+  const { signal } = controller;
+
+  let observer: IntersectionObserver | undefined;
+  let delayTimer = 0;
+  let thinkTimer = 0;
+  let typeTimer = 0;
+  let pingTimer = 0;
+  let parallaxFrame = 0;
+  let lineIndex = 0;
+  let entered = false;
+
+  const clearDialogueTimers = () => {
+    window.clearTimeout(delayTimer);
+    window.clearTimeout(thinkTimer);
+    window.clearTimeout(typeTimer);
+    delayTimer = 0;
+    thinkTimer = 0;
+    typeTimer = 0;
+  };
+
+  const stopTypingState = () => {
+    quote?.removeAttribute('data-state');
+    quote?.removeAttribute('data-typing');
+    dialogue?.removeAttribute('data-typing');
+  };
+
+  const showDialogue = (index: number, withThinking: boolean) => {
+    if (!dialogue || !quote || lines.length === 0) return;
+
+    const line = lines[index] ?? lines[0];
+    clearDialogueTimers();
+
+    if (srText) srText.textContent = line.replace('\n', '');
+
+    if (reduced) {
+      stopTypingState();
+      dialogue.textContent = line;
+      return;
+    }
+
+    const startTyping = () => {
+      quote.removeAttribute('data-state');
+      quote.setAttribute('data-typing', '');
+      dialogue.setAttribute('data-typing', '');
+
+      const characters = Array.from(line);
+      let cursor = 0;
+
+      const step = () => {
+        const ch = characters[cursor++];
+        dialogue.textContent = characters.slice(0, cursor).join('');
+        if (cursor >= characters.length) {
+          stopTypingState();
+          return;
+        }
+        typeTimer = window.setTimeout(
+          step,
+          /[，。！？、：；]/.test(ch) ? 170 : 58,
+        );
+      };
+
+      step();
+    };
+
+    if (withThinking) {
+      quote.dataset.state = 'thinking';
+      quote.removeAttribute('data-typing');
+      dialogue.removeAttribute('data-typing');
+      dialogue.textContent = '';
+      thinkTimer = window.setTimeout(startTyping, 420);
+    } else {
+      startTyping();
+    }
+  };
+
+  const enterStage = (triggerInitialDialogue = true) => {
+    if (entered) return;
+    entered = true;
+    observer?.disconnect();
+    observer = undefined;
+    assembly.dataset.companionReady = 'true';
+
+    if (!canAnimate) {
+      if (dialogue && lines[lineIndex]) {
+        stopTypingState();
+        dialogue.textContent = lines[lineIndex];
+      }
+      return;
+    }
+
+    if (triggerInitialDialogue) {
+      delayTimer = window.setTimeout(() => {
+        showDialogue(lineIndex, true);
+      }, 320);
+    }
+  };
+
+  if (!canAnimate) {
+    enterStage(false);
+  } else {
+    if (dialogue) dialogue.textContent = '';
+
+    const rect = assembly.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.92 && rect.bottom > 0) {
+      enterStage(true);
+    } else {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            enterStage(true);
+          }
+        },
+        { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+      );
+      observer.observe(assembly);
+
+      assembly.addEventListener(
+        'focusin',
+        () => {
+          enterStage(true);
+        },
+        { once: true, signal },
+      );
+    }
+  }
+
+  if (pingBtn && lines.length > 0) {
+    pingBtn.addEventListener(
+      'click',
+      () => {
+        if (!entered) enterStage(false);
+        lineIndex = (lineIndex + 1) % lines.length;
+
+        pingBtn.dataset.pinging = '';
+        window.clearTimeout(pingTimer);
+        pingTimer = window.setTimeout(() => {
+          pingBtn.removeAttribute('data-pinging');
+          pingTimer = 0;
+        }, 220);
+
+        showDialogue(lineIndex, !reduced);
+      },
+      { signal },
+    );
+  }
+
+  if (visual && !reduced && supportsFineHover()) {
+    let pendingPx = 0;
+    let pendingPy = 0;
+
+    const flushParallax = () => {
+      parallaxFrame = 0;
+      visual.style.setProperty('--px', pendingPx.toFixed(3));
+      visual.style.setProperty('--py', pendingPy.toFixed(3));
+    };
+
+    const handleMove = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+      const rect = visual.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      pendingPx = clamp(
+        ((event.clientX - rect.left) / rect.width - 0.5) * 2,
+        -1,
+        1,
+      );
+      pendingPy = clamp(
+        ((event.clientY - rect.top) / rect.height - 0.5) * 2,
+        -1,
+        1,
+      );
+      visual.dataset.parallaxActive = '';
+
+      if (!parallaxFrame) {
+        parallaxFrame = requestAnimationFrame(flushParallax);
+      }
+    };
+
+    const resetParallax = () => {
+      cancelAnimationFrame(parallaxFrame);
+      parallaxFrame = 0;
+      visual.removeAttribute('data-parallax-active');
+      visual.style.setProperty('--px', '0');
+      visual.style.setProperty('--py', '0');
+    };
+
+    visual.addEventListener('pointermove', handleMove, {
+      passive: true,
+      signal,
+    });
+    visual.addEventListener('pointerleave', resetParallax, { signal });
+    window.addEventListener('blur', resetParallax, { signal });
+  }
+
+  companionDispose = () => {
+    clearDialogueTimers();
+    window.clearTimeout(pingTimer);
+    pingTimer = 0;
+    cancelAnimationFrame(parallaxFrame);
+    parallaxFrame = 0;
+    observer?.disconnect();
+    observer = undefined;
+    controller.abort();
+    pingBtn?.removeAttribute('data-pinging');
+    visual?.removeAttribute('data-parallax-active');
+  };
+}
+
+function initHome() {
+  initHeroSpotlight();
+  initCompanionStage();
+}
+
+function cleanupHome() {
+  spotlightDispose?.();
+  spotlightDispose = undefined;
+  companionDispose?.();
+  companionDispose = undefined;
+}
+
+document.addEventListener('astro:page-load', initHome);
+document.addEventListener('astro:before-swap', cleanupHome);
+
+export {};

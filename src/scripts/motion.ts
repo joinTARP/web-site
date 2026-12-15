@@ -1,81 +1,67 @@
-import {
-  gsap,
-  reducedMotion,
-  ScrollTrigger,
-  SplitText,
-  onPageAnimation,
-} from './animation';
+const reducedMotion = window.matchMedia(
+  '(prefers-reduced-motion: reduce)',
+).matches;
+
+let observer: IntersectionObserver | undefined;
+let controller: AbortController | undefined;
+
+function cleanup() {
+  observer?.disconnect();
+  observer = undefined;
+  controller?.abort();
+  controller = undefined;
+}
 
 function initReveals() {
-  ScrollTrigger.batch('[data-reveal]:not([data-faq-reveal])', {
-    start: 'top 94%',
-    once: true,
-    onEnter: (elements) =>
-      gsap.to(elements, {
-        opacity: 1,
-        y: 0,
-        duration: 0.55,
-        ease: 'expo.out',
-        stagger: 0.04,
-        overwrite: true,
-      }),
-  });
-}
+  cleanup();
+  const root = document.documentElement;
+  root.dataset.motionReady = '';
 
-function initFaqReveals() {
-  gsap.utils.toArray<HTMLElement>('[data-faq-reveal]').forEach((element) => {
-    // 进入视口后播放一次，回滚时保持可读。
-    const reveal = gsap.fromTo(
-      element,
-      { opacity: 0, y: 14 },
-      {
-        opacity: 1,
-        y: 0,
-        duration: 0.55,
-        ease: 'power2.out',
-        scrollTrigger: {
-          trigger: element,
-          start: 'top 96%',
-          once: true,
-        },
-      },
-    );
-    element.addEventListener('focusin', () => {
-      reveal.scrollTrigger?.disable(false);
-      reveal.progress(1).pause();
-    });
-  });
-}
-
-function initSplitHeadings() {
-  gsap.utils.toArray<HTMLElement>('[data-split]').forEach((element) => {
-    SplitText.create(element, {
-      type: 'lines,chars',
-      mask: 'lines',
-      autoSplit: true,
-      onSplit: (self) => {
-        gsap.set(element, { visibility: 'visible' });
-        return gsap.from(self.chars, {
-          yPercent: 100,
-          duration: 0.65,
-          ease: 'expo.out',
-          stagger: 0.012,
-          scrollTrigger: { trigger: element, start: 'top 88%', once: true },
-        });
-      },
-    });
-  });
-}
-
-onPageAnimation((context) => {
-  const body = document.body;
-  document.documentElement.dataset.motionReady = '';
-  if (!reducedMotion) {
-    document.documentElement.classList.add('motion');
-    initReveals();
-    initFaqReveals();
-    document.fonts.ready.then(() => {
-      if (body.isConnected) context.add(initSplitHeadings);
-    });
+  const targets = Array.from(
+    document.querySelectorAll<HTMLElement>('[data-reveal]'),
+  );
+  if (reducedMotion || !root.hasAttribute('data-animate')) {
+    targets.forEach((el) => el.setAttribute('data-reveal', 'visible'));
+    return;
   }
-});
+
+  root.classList.add('motion');
+  if (!targets.length) return;
+
+  controller = new AbortController();
+  const { signal } = controller;
+
+  observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target as HTMLElement;
+        el.setAttribute('data-reveal', 'visible');
+        observer?.unobserve(el);
+      });
+    },
+    { rootMargin: '0px 0px -6% 0px', threshold: 0.01 },
+  );
+
+  targets.forEach((el) => {
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.96) {
+      el.setAttribute('data-reveal', 'visible');
+      return;
+    }
+    observer?.observe(el);
+    el.addEventListener(
+      'focusin',
+      () => {
+        el.setAttribute('data-reveal', 'visible');
+        observer?.unobserve(el);
+      },
+      { once: true, signal },
+    );
+  });
+}
+
+document.addEventListener('astro:page-load', initReveals);
+document.addEventListener('astro:before-swap', cleanup);
+
+export {};

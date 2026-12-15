@@ -2,6 +2,9 @@
 import { Image } from 'astro:assets';
 import club from '../../assets/demo/wooden-club.webp';
 import stalker from '../../assets/demo/mist-stalker.png';
+import torch from '../../assets/demo/torch.webp';
+import HostAvatar from '../demo/HostAvatar.astro';
+
 const features = [
   {
     title: '基于 pi 构建',
@@ -16,259 +19,562 @@ const features = [
     body: '用文档定义规则，也可以编写自己的规则，目标是支持绝大部分桌面角色扮演规则。',
   },
 ];
+
+const steps = [
+  { step: 1, label: '指令' },
+  { step: 2, label: '查资料' },
+  { step: 3, label: '掷骰' },
+  { step: 4, label: '写状态' },
+] as const;
+
+const scenarios = [
+  { id: 'attack', label: '攻击守卫' },
+  { id: 'inspect', label: '侦查暗门' },
+] as const;
 ---
 
 <section
   id="round"
-  class="host-section relative isolate overflow-clip bg-canvas pb-[clamp(72px,_8vw,_112px)]"
+  class="relative isolate overflow-clip bg-canvas py-[clamp(64px,8vw,112px)]"
   aria-labelledby="host-title"
 >
-  <!-- 固定舞台所需的滚动距离由首帧布局预留，避免脚本加载后撑高页面。 -->
-  <div class="lg:motion-safe:[html.motion_&]:pb-[125vh]" data-host-scroll-space>
-    <div
-      class="host-stage relative pt-32 motion-safe:[html.motion_&]:invisible"
-      data-host-stage
-    >
-      <div
-        class="network-instruction absolute top-7 left-[50%] [translate:-50%_0] z-3 flex flex-col items-center gap-2.5 w-[max-content] max-w-[calc(100%_-_48px)]"
-        data-host-instruction
-      >
-        <div
-          class="instruction-portrait grid place-items-center flex-none rounded-full border border-[color-mix(in_srgb,_var(--color-accent)_20%,_var(--color-line))] bg-surface-raised text-muted size-10.5 [&_svg]:size-7 max-sm:size-9 max-sm:[&_svg]:size-6"
-          data-host-speaker
-          aria-hidden="true"
+  <div class="shell">
+    <div class="grid items-center gap-12 lg:grid-cols-[minmax(0,1.16fr)_minmax(0,0.84fr)] lg:gap-14">
+      <div class="min-w-0 lg:justify-self-end" data-reveal>
+        <h2
+          id="host-title"
+          class="font-display text-[1.875rem] leading-[1.35] font-semibold tracking-tight sm:text-[2rem] lg:text-[clamp(2.25rem,3vw,2.5rem)]"
         >
-          <svg
-            viewBox="0 0 32 32"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
+          让顶级智能体，
+          <br />
+          <span class="text-accent">主持你的冒险。</span>
+        </h2>
+        <p class="mt-5 max-w-[27rem] text-base leading-8 text-muted">
+          TARP 基于 pi 构建，为 AI
+          主持提供查阅资料、掷骰和更新游戏状态等工具。主持根据你的行动查阅规则，结合工具的执行结果推进故事。
+        </p>
+        <a
+          class="group/host mt-6 inline-flex items-center gap-3 text-sm font-medium transition-colors hover:text-accent"
+          href="/docs/getting-started/introduction/"
+        >
+          了解工作原理
+          <span
+            class="transition-transform duration-300 group-hover/host:translate-x-1"
+            aria-hidden="true"
           >
-            <circle cx="16" cy="10.5" r="4.5" />
-            <path d="M6.5 27v-1a9.5 9.5 0 0 1 19 0v1" stroke-linecap="round" />
-          </svg>
-        </div>
-        <blockquote
-          class="instruction-bubble relative max-w-full border border-[var(--speech-border)] rounded-[16px] bg-[var(--speech-background)] shadow-[0_10px_28px_-20px_var(--color-shadow)] [font:400_clamp(16px,_1.5vw,_19px)/1.65_var(--font-sans)] text-foreground text-center origin-center before:content-[''] before:absolute before:top-[-5px] before:left-[50%] before:[translate:-50%_0] before:border-t before:border-t-[var(--speech-border)] before:border-l before:border-l-[var(--speech-border)] before:bg-[var(--speech-background)] before:[transform:rotate(45deg)] py-4 px-6 m-0 before:size-[9px] max-sm:py-3.5 max-sm:px-4"
-          data-host-speech
-        >
-          <p>我用木棍攻击挡路的守卫。</p>
-        </blockquote>
+            ↗
+          </span>
+        </a>
       </div>
-      <div class="shell">
-        <div class="grid items-center gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16">
-          <div class="min-w-0 lg:justify-self-end" data-host-copy>
-            <h2
-              id="host-title"
-              class="font-display text-[1.875rem] leading-[1.35] font-semibold tracking-tight sm:text-[2rem] lg:text-[clamp(2.25rem,3vw,2.5rem)]"
-            >
-              让顶级智能体，
-              <br />
-              <span class="text-accent">主持你的冒险。</span>
-            </h2>
-            <p class="mt-5 max-w-[27rem] text-base leading-8 text-muted">
-              TARP 基于 pi 构建，为 AI
-              主持提供查阅资料、掷骰和更新游戏状态等工具。主持根据你的行动查阅规则，结合工具的执行结果推进故事。
-            </p>
-            <a
-              class="group/host mt-6 inline-flex items-center gap-3 text-sm font-medium transition-colors hover:text-accent"
-              href="/docs/getting-started/introduction/"
-            >
-              了解工作原理
-              <span
-                class="transition-transform duration-300 group-hover/host:translate-x-1"
-                aria-hidden="true"
-              >
-                ↗
-              </span>
-            </a>
-          </div>
 
-          <figure
-            class="host-workbench order-first min-w-0 w-full relative lg:max-w-[calc((100svh_-_208px)_*_600_/_470)] lg:justify-self-center"
-            data-host-workbench
+      <figure
+        class="host-demo order-first min-w-0 w-full max-w-[660px] justify-self-center"
+        data-host-demo
+        data-step="5"
+        data-scenario="attack"
+      >
+        <!-- 玩家行动气泡：始终保持清晰可读，随情景切换实时更新 -->
+        <div class="flex justify-center">
+          <div
+            class="host-bubble surface-card relative inline-flex max-w-full items-center gap-3 rounded-2xl px-4 py-3 transition-[border-color,box-shadow,transform] duration-500 sm:px-5 sm:py-3.5"
+            data-host-bubble
           >
-            <div class="host-network relative w-full aspect-[600/470] isolate max-sm:aspect-[600/530]">
-              <div
-                class="network-grid light:opacity-20 absolute -z-1 [background-size:18px_18px] opacity-[0.13] inset-0"
-                aria-hidden="true"
-              ></div>
+            <div
+              class="grid size-8 shrink-0 place-items-center rounded-full border border-[color-mix(in_srgb,var(--color-accent)_26%,var(--color-line))] bg-surface-raised text-accent sm:size-9"
+              aria-hidden="true"
+            >
               <svg
-                class="network-paths light:[&>path]:stroke-accent/30 absolute overflow-visible text-accent [&_>_path]:[stroke:var(--color-line)] [&_>_path]:[stroke-width:1.2] [&_>_circle]:[fill:var(--color-accent)] [&_.network-signal]:[stroke:var(--color-accent)] [&_.network-signal]:[stroke-dasharray:12_220] [&_.network-signal]:opacity-[0.7] [&_.network-signal]:[stroke-width:1.5] max-sm:h-[89%] max-sm:top-[7%] inset-0 size-full"
-                viewBox="0 0 600 470"
+                class="size-4.5 sm:size-5"
+                viewBox="0 0 32 32"
                 fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+              >
+                <circle cx="16" cy="10.5" r="4.5" />
+                <path
+                  d="M6.5 27v-1a9.5 9.5 0 0 1 19 0v1"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <span class="block font-mono text-[10px] leading-none tracking-wider text-subtle">
+                玩家行动
+              </span>
+              <p
+                class="mt-1 text-sm leading-snug font-medium text-foreground sm:text-base"
+                data-host-action
+              >
+                我用木棍攻击挡路的守卫。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 因果推演网络舞台 -->
+        <div class="host-network relative mt-1 w-full aspect-[600/460] isolate max-sm:aspect-[600/600] max-sm:min-h-[340px]">
+          <div
+            class="network-grid pointer-events-none absolute inset-0 -z-1 bg-[length:18px_18px] opacity-[0.13] light:opacity-20"
+            aria-hidden="true"
+          ></div>
+
+          <svg
+            class="host-paths pointer-events-none absolute inset-0 size-full overflow-visible max-sm:top-[4%] max-sm:h-[92%]"
+            viewBox="0 0 600 460"
+            fill="none"
+            aria-hidden="true"
+          >
+            <!-- 底层静态拓扑线 -->
+            <g class="paths-base">
+              <path d="M300 0 L300 174" />
+              <path d="M300 228 C300 164 164 202 164 152" />
+              <path d="M300 228 C300 168 446 196 446 138" />
+              <path d="M300 228 C300 320 138 272 138 342" />
+              <path d="M300 228 C300 302 452 256 452 322" />
+            </g>
+
+            <!-- Step 1：指令输入光束 -->
+            <path
+              class="beam-track beam-input"
+              pathLength="100"
+              d="M300 0 L300 174"
+            />
+            <path
+              class="beam-flow beam-input-flow"
+              pathLength="100"
+              d="M300 0 L300 174"
+            />
+
+            <!-- Step 2：查阅规则与装备光束 -->
+            <path
+              class="beam-track beam-read"
+              pathLength="100"
+              d="M300 228 C300 164 164 202 164 152"
+            />
+            <path
+              class="beam-flow beam-read-flow"
+              pathLength="100"
+              d="M300 228 C300 164 164 202 164 152"
+            />
+            <path
+              class="beam-track beam-read"
+              pathLength="100"
+              d="M300 228 C300 168 446 196 446 138"
+            />
+            <path
+              class="beam-flow beam-read-flow"
+              pathLength="100"
+              d="M300 228 C300 168 446 196 446 138"
+            />
+
+            <!-- Step 3：掷骰检定暖金光束 -->
+            <path
+              class="beam-track beam-dice"
+              pathLength="100"
+              d="M300 228 C300 320 138 272 138 342"
+            />
+            <path
+              class="beam-flow beam-dice-flow"
+              pathLength="100"
+              d="M300 228 C300 320 138 272 138 342"
+            />
+
+            <!-- Step 4：状态写入翡翠光束 -->
+            <path
+              class="beam-track beam-state"
+              pathLength="100"
+              d="M300 228 C300 302 452 256 452 322"
+            />
+            <path
+              class="beam-flow beam-state-flow"
+              pathLength="100"
+              d="M300 228 C300 302 452 256 452 322"
+            />
+
+            <!-- 节点连接端点 -->
+            <circle class="node-dot dot-read" cx="164" cy="152" r="3.2" />
+            <circle class="node-dot dot-read" cx="446" cy="138" r="3.2" />
+            <circle class="node-dot dot-dice" cx="138" cy="342" r="3.2" />
+            <circle class="node-dot dot-state" cx="452" cy="322" r="3.2" />
+          </svg>
+
+          <!-- 左上节点：规则文档 -->
+          <div class="host-node node-doc surface-card absolute top-[7%] left-[2%] z-1 w-[36%] rounded-xl transition-[opacity,border-color,box-shadow,transform] duration-500 max-sm:top-[4%] max-sm:left-0 max-sm:w-[46%]">
+            <div class="flex items-center gap-2 border-b border-line px-3 py-2 font-mono text-[10px] leading-none text-muted max-sm:gap-1.5 max-sm:px-2 max-sm:py-1.5 max-sm:text-[9px]">
+              <svg
+                class="size-3.5 shrink-0 text-accent max-sm:size-3"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
                 aria-hidden="true"
               >
-                <path d="M163 154C163 211 300 155 300 232M448 142C448 203 300 170 300 232M300 232C300 335 131 273 131 346M300 232C300 306 456 257 456 327" />
-                <path
-                  class="network-signal"
-                  d="M163 154C163 211 300 155 300 232M448 142C448 203 300 170 300 232M300 232C300 335 131 273 131 346M300 232C300 306 456 257 456 327"
-                />
-                <circle cx="163" cy="154" r="3" />
-                <circle cx="448" cy="142" r="3" />
-                <circle cx="131" cy="346" r="3" />
-                <circle cx="456" cy="327" r="3" />
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+                <path d="M14 2v6h6" />
               </svg>
-              <div
-                class="network-document light:shadow-panel absolute left-[3%] top-[13%] w-[35%] border border-line rounded-[5px] bg-surface shadow-[0_15px_40px_-27px_var(--color-shadow)] max-sm:top-[15%] max-sm:w-[38%]"
-                data-host-node
+              <span class="min-w-0 truncate" data-host-doc-file>
+                规则/伤害.md
+              </span>
+            </div>
+            <div class="px-3 py-2.5 font-mono text-[10px] leading-relaxed max-sm:px-2 max-sm:py-2 max-sm:text-[9px]">
+              <span class="block text-accent" data-host-doc-heading>
+                ## 伤害结算
+              </span>
+              <p
+                class="mt-1 font-sans text-[11px] leading-snug text-muted max-sm:text-[10px]"
+                data-host-doc-body
               >
-                <div class="document-tab font-mono font-normal text-[10px] leading-[normal] text-muted border-b border-b-line flex items-center gap-[9px] max-sm:text-[8px] py-2.5 px-[13px] max-sm:p-2">
-                  <svg
-                    class="size-3.5 shrink-0 text-accent"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.5"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
-                    <path d="M14 2v6h6" />
-                  </svg>
-                  <span class="min-w-0 wrap-anywhere">规则/伤害.md</span>
-                </div>
-                <div class="document-body font-mono font-normal text-[10px] leading-[1.9] [&_p]:mt-1.5 [&_p]:text-[11px] [&_p]:text-muted max-sm:text-[8px] max-sm:[&_p]:text-[9px] p-[13px] max-sm:p-2">
-                  <span class="code-muted text-accent">## 伤害结算</span>
-                  <p>
-                    读取武器伤害
-                    <br />
-                    扣除目标生命值
-                  </p>
-                  <div
-                    class="document-strokes grid gap-1.5 mt-3 [&_i]:w-[75%] [&_i]:h-0.5 [&_i]:bg-line [&_i:last-child]:w-[48%] max-sm:hidden"
-                    aria-hidden="true"
-                  >
-                    <i></i>
-                    <i></i>
-                  </div>
-                </div>
-                <span class="node-operation absolute -bottom-5.5 left-3 font-mono font-normal text-[9px] leading-[normal] text-subtle [&_i]:not-italic [&_i]:text-success [&_i]:ml-1.5">
-                  read <i>✓</i>
-                </span>
-              </div>
-              <div
-                class="network-weapon light:shadow-panel absolute right-0 top-[8%] w-[34%] flex items-center gap-[3px] border border-line rounded-[6px] bg-surface shadow-[0_15px_40px_-27px_var(--color-shadow)] [&_img]:w-[40%] [&_img]:h-auto [&_img]:object-contain [&_img]:[filter:drop-shadow(0_10px_8px_#0003)] [&_img]:shrink-0 [&_>_div]:min-w-0 [&_span]:text-[9px] [&_span]:text-subtle [&_strong]:block [&_strong]:text-[16px] [&_strong]:font-medium [&_strong]:mt-[7px] [&_code]:block [&_code]:mt-[9px] [&_code]:font-mono [&_code]:font-normal [&_code]:text-[8px] [&_code]:leading-[normal] [&_code]:whitespace-normal [&_code]:text-accent [&_code]:wrap-anywhere max-sm:top-[17%] max-sm:w-[37%] max-sm:[&_strong]:text-[13px] max-sm:[&_code]:text-[7px] max-sm:[&_span]:text-[8px] p-[13px] max-sm:p-[9px]"
-                data-host-node
-              >
-                <Image
-                  src={club}
-                  format="webp"
-                  quality={80}
-                  widths={[80, 160]}
-                  sizes="80px"
-                  width={160}
-                  loading="lazy"
-                  alt="木棍"
-                />
-                <div>
-                  <span>角色 / 装备</span>
-                  <strong>木棍</strong>
-                  <code>damage = "1d6"</code>
-                </div>
-              </div>
-              <div
-                class="network-agent absolute top-[39%] left-[41.5%] w-[17%] text-center [&_>_span]:block [&_>_span]:mt-[15px] [&_>_span]:text-[12px] [&_>_span]:font-medium max-sm:top-[45%] max-sm:[&_>_span]:text-[10px] max-sm:[&_>_span]:mt-[11px]"
-                data-host-node
-              >
-                <div
-                  class="agent-halo absolute top-[-60%] bottom-[-20%] -z-1 inset-x-[-80%]"
-                  aria-hidden="true"
-                ></div>
-                <div
-                  class="agent-burst absolute top-0 left-0 w-full aspect-square -z-1 border border-accent/70 rounded-full opacity-[0] pointer-events-none"
-                  aria-hidden="true"
-                ></div>
-                <div class="agent-core light:bg-surface light:shadow-host-core relative w-full aspect-square grid place-items-center border border-[color-mix(in_srgb,_var(--color-accent)_45%,_var(--color-line))] rounded-[25%] bg-canvas shadow-[0_0_0_7px_var(--color-canvas),_0_0_0_8px_var(--color-line)] [&_.pi-logo]:object-contain [&_.pi-logo]:size-full">
-                  <img
-                    class="pi-logo"
-                    src="/brand/pi-logo-on-dark.svg"
-                    width="800"
-                    height="800"
-                    alt="pi"
-                  />
-                </div>
-                <span>AI 主持</span>
-              </div>
-              <div
-                class="network-dice light:shadow-panel absolute left-[9%] bottom-[6%] flex items-center gap-3.5 border border-line rounded-[6px] bg-surface shadow-[0_15px_40px_-27px_var(--color-shadow)] [&_code]:font-mono [&_code]:font-normal [&_code]:text-[9px] [&_code]:leading-[normal] [&_code]:text-subtle [&_>_div_>_span]:block [&_>_div_>_span]:mt-2 [&_>_div_>_span]:font-mono [&_>_div_>_span]:font-normal [&_>_div_>_span]:text-[14px] [&_>_div_>_span]:leading-[normal] max-sm:bottom-[5%] max-sm:left-[5%] max-sm:gap-[7px] max-sm:[&_code]:text-[8px] max-sm:[&_>_div_>_span]:text-[11px] p-[13px] max-sm:p-[9px]"
-                data-host-node
-              >
-                <div
-                  class="dice-graphic relative w-[65px] h-17.5 text-accent [&_strong]:absolute [&_strong]:grid [&_strong]:place-items-center [&_strong]:font-mono [&_strong]:font-normal [&_strong]:text-[25px] [&_strong]:leading-[normal] [&_strong]:text-foreground max-sm:w-[43px] max-sm:h-12.5 max-sm:[&_strong]:text-[19px] [&_svg]:size-full [&_strong]:inset-0"
-                  aria-hidden="true"
-                >
-                  <svg viewBox="0 0 86 92" fill="none">
-                    <path
-                      d="m43 4 36 21v42L43 88 7 67V25Z"
-                      stroke="currentColor"
-                    />
-                    <path
-                      d="m43 4 22 52-22 32-23-32L43 4ZM7 25l13 31L7 67m72-42L65 56l14 11M20 56h45"
-                      stroke="currentColor"
-                      stroke-opacity=".25"
-                    />
-                  </svg>
-                  <strong>4</strong>
-                </div>
-                <div>
-                  <code>掷出骰子</code>
-                  <span>1d6 → 4</span>
-                </div>
-              </div>
-              <div
-                class="network-monster light:shadow-panel absolute right-0 bottom-[1%] w-[40%] grid grid-cols-[29%_1fr] gap-[11px] items-center bg-surface border border-line rounded-[6px] shadow-[0_15px_40px_-27px_var(--color-shadow)] [&_>_img]:w-full [&_>_img]:aspect-square [&_>_img]:object-cover [&_>_img]:rounded-[3px] max-sm:w-[44%] max-sm:gap-[7px] p-[13px] max-sm:p-[9px]"
-                data-host-node
-              >
-                <Image
-                  src={stalker}
-                  format="webp"
-                  quality={80}
-                  widths={[80, 160]}
-                  sizes="80px"
-                  width={160}
-                  alt="守卫怪物示意"
-                  loading="lazy"
-                />
-                <div class="monster-record min-w-0 [&_>_span]:text-subtle [&_>_span]:font-mono [&_>_span]:font-normal [&_>_span]:text-[8px] [&_>_span]:leading-[normal] [&_>_div]:grid [&_>_div]:gap-[5px] [&_>_div]:mt-2.5 [&_>_div]:font-mono [&_>_div]:font-normal [&_>_div]:text-[11px] [&_>_div]:leading-[normal] max-sm:[&_>_span]:text-[7px] max-sm:[&_>_div]:text-[9px] max-sm:[&_>_div]:mt-[5px]">
-                  <span class="flex items-center gap-1.5">
-                    <svg
-                      class="size-3.5 shrink-0 text-accent"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
-                      <path d="M14 2v6h6" />
-                    </svg>
-                    <span class="min-w-0 wrap-anywhere">怪物/守卫.toml</span>
-                  </span>
-                  <div>
-                    <code class="hp-old text-danger">− hp = 9</code>
-                    <code class="hp-new text-success">+ hp = 5</code>
-                  </div>
-                </div>
-                <span class="record-saved [grid-column:1_/_-1] border-t border-t-line pt-[9px] text-right text-[9px] text-success max-sm:text-[8px] max-sm:pt-1.5">
-                  ✓ 更新完成
-                </span>
+                读取武器伤害，扣除目标生命值
+              </p>
+              <div class="mt-2.5 grid gap-1.5 max-sm:hidden" aria-hidden="true">
+                <i class="block h-0.5 w-3/4 rounded-full bg-line"></i>
+                <i class="block h-0.5 w-1/2 rounded-full bg-line"></i>
               </div>
             </div>
-          </figure>
+            <span class="doc-read-badge pointer-events-none absolute -bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full border border-success/35 bg-surface px-2 py-0.5 font-mono text-[9px] leading-none text-success shadow-xs transition-[opacity,transform] duration-400 max-sm:right-1.5 max-sm:text-[8px]">
+              read <span aria-hidden="true">✓</span>
+            </span>
+          </div>
+
+          <!-- 右上节点：角色装备 / 光源 -->
+          <div class="host-node node-gear surface-card absolute top-[5%] right-[1%] z-1 flex w-[35%] items-center gap-2 rounded-xl p-3 transition-[opacity,border-color,box-shadow,transform] duration-500 max-sm:top-[4%] max-sm:right-0 max-sm:w-[46%] max-sm:gap-1.5 max-sm:p-2">
+            <div class="relative aspect-square w-[38%] shrink-0">
+              <Image
+                src={club}
+                format="webp"
+                quality={80}
+                widths={[80, 160]}
+                sizes="80px"
+                width={160}
+                loading="lazy"
+                alt="木棍"
+                class="gear-img-attack size-full object-contain [filter:drop-shadow(0_8px_8px_#0003)]"
+              />
+              <Image
+                src={torch}
+                format="webp"
+                quality={80}
+                widths={[80, 160]}
+                sizes="80px"
+                width={160}
+                loading="lazy"
+                alt="火把"
+                class="gear-img-inspect size-full object-contain [filter:drop-shadow(0_8px_8px_#0003)]"
+              />
+            </div>
+            <div class="min-w-0">
+              <span
+                class="block text-[9px] leading-tight text-subtle max-sm:text-[8px]"
+                data-host-gear-category
+              >
+                角色 / 装备
+              </span>
+              <strong
+                class="mt-1 block truncate text-[15px] leading-tight font-medium text-foreground max-sm:text-[13px]"
+                data-host-gear-name
+              >
+                木棍
+              </strong>
+              <code
+                class="mt-1.5 block font-mono text-[9px] leading-tight text-accent wrap-anywhere max-sm:text-[8px]"
+                data-host-gear-stat
+              >
+                damage = "1d6"
+              </code>
+            </div>
+          </div>
+
+          <!-- 中心节点：AI 主持核心 -->
+          <div class="network-agent absolute top-[38.5%] left-[41.5%] z-2 w-[17%] text-center max-sm:top-[38%] max-sm:left-[40.5%] max-sm:w-[19%]">
+            <div
+              class="agent-halo pointer-events-none absolute -inset-x-[75%] -top-[55%] -bottom-[20%] -z-1"
+              aria-hidden="true"
+            ></div>
+            <div
+              class="agent-burst pointer-events-none absolute top-0 left-0 -z-1 aspect-square w-full rounded-full border border-accent/70 opacity-0"
+              aria-hidden="true"
+            ></div>
+            <div class="agent-core relative grid aspect-square w-full place-items-center rounded-[25%] border border-[color-mix(in_srgb,var(--color-accent)_42%,var(--color-line))] bg-canvas shadow-[0_0_0_7px_var(--color-canvas),0_0_0_8px_var(--color-line)] transition-[border-color,box-shadow,transform] duration-500 light:bg-surface light:shadow-host-core">
+              <img
+                class="size-full object-contain"
+                src="/brand/pi-logo-on-dark.svg"
+                width="800"
+                height="800"
+                alt="pi"
+              />
+            </div>
+            <span class="mt-3.5 block text-xs font-medium text-foreground max-sm:mt-2.5 max-sm:text-[10px]">
+              AI 主持
+            </span>
+          </div>
+
+          <!-- 左下节点：掷骰工具 -->
+          <div class="host-node node-dice surface-card absolute bottom-[5%] left-[5%] z-1 flex w-[36%] items-center gap-3 rounded-xl p-3 transition-[opacity,border-color,box-shadow,transform] duration-500 max-sm:bottom-[3%] max-sm:left-0 max-sm:w-[45%] max-sm:gap-2 max-sm:p-2">
+            <div
+              class="dice-graphic relative h-[64px] w-[60px] shrink-0 text-accent-warm max-sm:h-[46px] max-sm:w-[42px]"
+              data-host-dice-graphic
+              aria-hidden="true"
+            >
+              <svg
+                class="dice-svg size-full [filter:drop-shadow(0_0_10px_color-mix(in_srgb,var(--color-accent-warm)_26%,transparent))]"
+                viewBox="0 0 86 92"
+                fill="none"
+              >
+                <path
+                  d="m43 4 36 21v42L43 88 7 67V25Z"
+                  fill="currentColor"
+                  fill-opacity=".07"
+                  stroke="currentColor"
+                  stroke-width="1.35"
+                />
+                <path
+                  d="m43 4 22 52-22 32-23-32L43 4ZM7 25l13 31L7 67m72-42L65 56l14 11M20 56h45"
+                  stroke="currentColor"
+                  stroke-opacity=".28"
+                />
+              </svg>
+              <strong
+                class="dice-face absolute inset-0 grid place-items-center font-mono text-[23px] leading-none font-semibold tabular-nums text-accent-warm [text-shadow:0_0_14px_color-mix(in_srgb,var(--color-accent-warm)_42%,transparent)] max-sm:text-[17px]"
+                data-host-dice-face
+              >
+                4
+              </strong>
+            </div>
+            <div class="min-w-0">
+              <code class="block font-mono text-[10px] leading-none text-subtle max-sm:text-[8px]">
+                掷出骰子
+              </code>
+              <span
+                class="mt-2 block font-mono text-[13px] leading-tight font-medium tabular-nums text-foreground max-sm:mt-1.5 max-sm:text-[11px]"
+                data-host-dice-expr
+              >
+                1d6 → 4
+              </span>
+            </div>
+          </div>
+
+          <!-- 右下节点：存档写入 -->
+          <div class="host-node node-state surface-card absolute right-0 bottom-[3%] z-1 grid w-[41%] grid-cols-[29%_1fr] items-center gap-2.5 rounded-xl p-3 transition-[opacity,border-color,box-shadow,transform] duration-500 max-sm:w-[49%] max-sm:gap-2 max-sm:p-2">
+            <div class="relative aspect-square w-full overflow-hidden rounded-md border border-line/70 bg-surface-raised">
+              <Image
+                src={stalker}
+                format="webp"
+                quality={80}
+                widths={[80, 160]}
+                sizes="80px"
+                width={160}
+                alt="守卫怪物示意"
+                loading="lazy"
+                class="state-visual-attack size-full object-cover"
+              />
+              <div
+                class="state-visual-inspect grid size-full place-items-center bg-linear-to-b from-surface-raised to-canvas p-2 text-accent light:to-surface-active"
+                aria-hidden="true"
+              >
+                <svg
+                  class="size-full"
+                  viewBox="0 0 48 48"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M10 42V19a14 14 0 0 1 28 0v23"
+                    stroke-opacity="0.7"
+                  />
+                  <path d="M15 42V20a9 9 0 0 1 18 0v22" stroke-opacity="0.4" />
+                  <path d="M6 42h36" stroke-opacity="0.55" />
+                  <path
+                    d="M24 14v13m-4-4 4 4 4-4"
+                    class="text-accent-warm"
+                    stroke="currentColor"
+                  />
+                  <circle
+                    cx="24"
+                    cy="33"
+                    r="2.2"
+                    class="text-success"
+                    fill="currentColor"
+                    stroke="none"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <div class="min-w-0">
+              <span class="flex items-center gap-1 font-mono text-[9px] leading-none text-subtle max-sm:text-[8px]">
+                <svg
+                  class="size-3 shrink-0 text-accent"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+                  <path d="M14 2v6h6" />
+                </svg>
+                <span class="min-w-0 truncate" data-host-state-file>
+                  怪物/守卫.toml
+                </span>
+              </span>
+              <div class="mt-2 grid gap-1 font-mono text-[11px] leading-tight max-sm:mt-1.5 max-sm:text-[9px]">
+                <code
+                  class="state-old wrap-anywhere text-danger transition-opacity duration-400"
+                  data-host-state-old
+                >
+                  − hp = 9
+                </code>
+                <code
+                  class="state-new wrap-anywhere text-success transition-[opacity,transform] duration-400"
+                  data-host-state-new
+                >
+                  + hp = 5
+                </code>
+              </div>
+            </div>
+
+            <span class="state-saved col-span-full border-t border-line pt-2 text-right font-mono text-[9px] leading-none text-success transition-[opacity,transform] duration-400 max-sm:pt-1.5 max-sm:text-[8px]">
+              ✓ 更新完成
+            </span>
+          </div>
         </div>
-      </div>
+
+        <!-- Step 5：主持人真实聊天气泡消息 -->
+        <div
+          class="host-message surface-card mt-3 flex items-start gap-3 rounded-2xl rounded-tl-md px-4 py-3.5 transition-[opacity,border-color,box-shadow,transform] duration-500"
+          data-host-message
+          data-streaming="false"
+        >
+          <span class="mt-0.5 size-8 shrink-0 sm:size-9" aria-hidden="true">
+            <HostAvatar idPrefix="host-reply-avatar" />
+          </span>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold text-foreground">
+                  主持人
+                </span>
+                <span
+                  class="host-msg-status inline-flex items-center gap-1.5 text-[11px] text-subtle"
+                  data-host-msg-status
+                >
+                  刚刚
+                </span>
+              </div>
+              <span
+                class="host-msg-badge rounded-md border border-success/25 bg-success/10 px-2 py-0.5 font-mono text-[10px] leading-none font-medium tabular-nums text-success transition-[opacity,transform] duration-300"
+                data-host-msg-badge
+              >
+                守卫 HP 9 → 5
+              </span>
+            </div>
+
+            <div class="mt-1.5 min-h-[2.75rem]">
+              <div
+                class="host-msg-thinking flex items-center gap-2 py-1 text-xs text-muted"
+                data-host-thinking
+                hidden
+              >
+                <span class="inline-flex items-center gap-1" aria-hidden="true">
+                  <span class="host-think-dot size-1.5 rounded-full bg-accent"></span>
+                  <span class="host-think-dot size-1.5 rounded-full bg-accent"></span>
+                  <span class="host-think-dot size-1.5 rounded-full bg-accent"></span>
+                </span>
+                <span data-host-thinking-text>正在处理行动…</span>
+              </div>
+              <p
+                class="host-msg-body text-sm leading-6 text-foreground/95"
+                data-host-verdict
+                aria-live="polite"
+              >
+                木棍重重砸在守卫肩头，他闷哼一声踉跄后退，手中长矛险些脱手。接下来打算怎么做？
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 底部交互控制条：左 4 步进度胶囊，右情景切换 + 重播 -->
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2.5">
+          <div
+            class="inline-flex items-center gap-0.5 rounded-full border border-line bg-surface/80 p-1"
+            role="group"
+            aria-label="推演步骤进度"
+          >
+            {steps.map(({ step, label }) => (
+              <button
+                type="button"
+                class="step-pill cursor-pointer rounded-full px-2.5 py-1 text-[11px] leading-none font-medium text-subtle transition-colors duration-200 hover:text-foreground max-sm:px-2 max-sm:text-[10px]"
+                data-host-step-btn={step}
+                data-state="done"
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <div class="flex items-center gap-2">
+            <div
+              class="inline-flex items-center gap-0.5 rounded-full border border-line bg-surface/80 p-1"
+              role="group"
+              aria-label="切换演示情景"
+            >
+              {scenarios.map(({ id, label }, index) => (
+                <button
+                  type="button"
+                  class="scenario-btn cursor-pointer rounded-full px-2.5 py-1 text-[11px] leading-none font-medium text-muted transition-colors duration-200 hover:text-foreground max-sm:px-2 max-sm:text-[10px]"
+                  data-host-scenario-btn={id}
+                  aria-pressed={index === 0 ? 'true' : 'false'}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              class="group/replay inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface/80 px-2.5 py-1.5 text-[11px] leading-none font-medium text-muted transition-colors duration-200 hover:border-accent/45 hover:text-foreground max-sm:px-2 max-sm:text-[10px]"
+              data-host-replay
+              aria-label="重播推演演示"
+            >
+              <svg
+                class="size-3.5 transition-transform duration-300 group-hover/replay:-rotate-45"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+              <span>重播</span>
+            </button>
+          </div>
+        </div>
+      </figure>
     </div>
   </div>
 
   <div class="shell">
-    <div class="mt-12 grid gap-8 border-t border-line pt-8 sm:mt-16 sm:grid-cols-3 sm:gap-10 sm:pt-10">
-      {features.map((feature) => (
+    <div class="mt-14 grid gap-8 border-t border-line pt-8 sm:mt-18 sm:grid-cols-3 sm:gap-10 sm:pt-10">
+      {features.map((feature, index) => (
         <div data-reveal>
           <div class="flex items-baseline gap-3">
+            <span
+              class="font-mono text-xs font-medium tracking-wider tabular-nums text-accent/80"
+              aria-hidden="true"
+            >
+              {String(index + 1).padStart(2, '0')}
+            </span>
             <h3 class="text-base font-medium sm:text-lg">{feature.title}</h3>
           </div>
           <p class="mt-3 max-w-[22rem] text-sm leading-7 text-muted">
@@ -286,257 +592,932 @@ const features = [
       var(--color-subtle) 0.7px,
       transparent 0.7px
     );
-    mask-image: radial-gradient(ellipse, #000 20%, transparent 70%);
+    mask-image: radial-gradient(ellipse, #000 22%, transparent 72%);
   }
-  .instruction-bubble {
-    --speech-background: var(--color-surface-raised);
-    --speech-border: var(--color-line);
-  }
+
   .agent-halo {
     background: radial-gradient(
       ellipse,
-      color-mix(in srgb, var(--color-ambient) 17%, transparent),
-      transparent 65%
+      color-mix(in srgb, var(--color-ambient) 22%, transparent),
+      transparent 66%
+    );
+    opacity: 0.32;
+    transform: scale(0.88);
+    transition:
+      opacity 0.55s var(--ease-smooth),
+      transform 0.65s var(--ease-smooth);
+  }
+
+  /* 情景素材切换 */
+  .host-demo[data-scenario='attack'] .gear-img-inspect,
+  .host-demo[data-scenario='attack'] .state-visual-inspect,
+  .host-demo[data-scenario='inspect'] .gear-img-attack,
+  .host-demo[data-scenario='inspect'] .state-visual-attack {
+    display: none;
+  }
+
+  /* SVG 基础拓扑线与光束 */
+  .paths-base path {
+    stroke: var(--color-line);
+    stroke-width: 1.25;
+  }
+
+  :global(:root[data-theme='light']) .paths-base path {
+    stroke: color-mix(in srgb, var(--color-accent) 22%, var(--color-line));
+  }
+
+  .beam-track {
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    opacity: 0;
+    transition:
+      stroke-dashoffset 0.55s var(--ease-expo),
+      opacity 0.3s ease;
+  }
+
+  .beam-flow {
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 14 86;
+    stroke-dashoffset: 100;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+
+  .beam-input,
+  .beam-input-flow,
+  .beam-read,
+  .beam-read-flow {
+    stroke: var(--color-accent);
+  }
+
+  .beam-dice,
+  .beam-dice-flow {
+    stroke: var(--color-accent-warm);
+  }
+
+  .beam-state,
+  .beam-state-flow {
+    stroke: var(--color-success);
+  }
+
+  .node-dot {
+    fill: var(--color-line);
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      fill 0.35s ease,
+      transform 0.35s var(--ease-expo);
+  }
+
+  /* 各节点默认待机态（Step 0 之前柔和收敛，避免视觉杂乱） */
+  .host-node {
+    opacity: 0.46;
+  }
+
+  .doc-read-badge {
+    opacity: 0;
+    transform: translateY(4px) scale(0.85);
+  }
+
+  .state-new,
+  .state-saved {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  .host-message {
+    opacity: 0.72;
+  }
+
+  .host-msg-badge {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+
+  .host-msg-body[data-typing='true']::after {
+    content: '';
+    display: inline-block;
+    width: 1.5px;
+    height: 1em;
+    margin-left: 3px;
+    vertical-align: -0.14em;
+    background: var(--color-accent);
+    animation: blink 0.75s steps(1) infinite;
+  }
+
+  .host-think-dot {
+    animation: host-think-bounce 1s ease-in-out infinite;
+  }
+
+  .host-think-dot:nth-child(2) {
+    animation-delay: 0.16s;
+  }
+
+  .host-think-dot:nth-child(3) {
+    animation-delay: 0.32s;
+  }
+
+  /* 重置回第 0 步时立即归位，重播不再出现反向回缩过渡 */
+  .host-demo[data-step='0'] .beam-track,
+  .host-demo[data-step='0'] .beam-flow,
+  .host-demo[data-step='0'] .doc-read-badge,
+  .host-demo[data-step='0'] .state-new,
+  .host-demo[data-step='0'] .state-saved {
+    transition: none;
+  }
+
+  /* Step 1：指令输入 + AI 核心脉冲 */
+  .host-demo[data-step='1'] .host-bubble {
+    border-color: color-mix(
+      in srgb,
+      var(--color-accent) 55%,
+      var(--color-line)
+    );
+    box-shadow:
+      var(--shadow-panel),
+      0 0 0 1px color-mix(in srgb, var(--color-accent) 22%, transparent),
+      0 0 28px -12px color-mix(in srgb, var(--color-accent) 55%, transparent);
+    animation: host-bubble-pulse 0.6s var(--ease-expo);
+  }
+
+  .host-demo[data-step='2'] .host-bubble,
+  .host-demo[data-step='3'] .host-bubble,
+  .host-demo[data-step='4'] .host-bubble,
+  .host-demo[data-step='5'] .host-bubble {
+    border-color: color-mix(
+      in srgb,
+      var(--color-accent) 28%,
+      var(--color-line)
     );
   }
-</style>
-<script>
-  import { gsap, onPageAnimation } from '../../scripts/animation';
-  onPageAnimation(() => {
-    gsap.matchMedia().add(
-      {
-        motion: '(prefers-reduced-motion: no-preference)',
-        desktop: '(min-width: 1024px)',
-      },
-      (context) => {
-        if (!context.conditions?.motion) return;
-        const desktop = Boolean(context.conditions.desktop);
-        const art = document.querySelector<HTMLElement>(
-          '[data-host-workbench]',
-        );
-        if (!art) return;
-        const section = art.closest<HTMLElement>('#round')!;
-        const stage = section.querySelector<HTMLElement>('[data-host-stage]')!;
-        const scrollSpace = section.querySelector<HTMLElement>(
-          '[data-host-scroll-space]',
-        )!;
-        const copy = section.querySelector<HTMLElement>('[data-host-copy]')!;
-        const instruction = section.querySelector<HTMLElement>(
-          '[data-host-instruction]',
-        )!;
-        const speech =
-          instruction.querySelector<HTMLElement>('[data-host-speech]')!;
-        const speaker = instruction.querySelectorAll<HTMLElement>(
-          '[data-host-speaker]',
-        );
-        const agent = art.querySelector<HTMLElement>('.network-agent')!;
-        const surroundingNodes = [
-          '.network-document',
-          '.network-weapon',
-          '.network-dice',
-          '.network-monster',
-        ].map((selector) => art.querySelector<HTMLElement>(selector)!);
 
-        // 只读取布局坐标，滚动中途刷新和窗口缩放不会把动画位移算进起点。
-        const positionInStage = (element: HTMLElement) => {
-          let x = 0;
-          let y = 0;
-          let current: HTMLElement | null = element;
-          while (current && current !== stage) {
-            x += current.offsetLeft;
-            y += current.offsetTop;
-            current = current.offsetParent as HTMLElement | null;
-          }
-          return { x, y };
-        };
-        const centeredX = () => {
-          const point = positionInStage(agent);
-          return stage.clientWidth / 2 - point.x - agent.offsetWidth / 2;
-        };
-        const instructionX = () => {
-          const point = positionInStage(speech);
-          // 整组对话使用 CSS translate 居中，目标只移动台词气泡。
-          return (
-            stage.clientWidth / 2 -
-            point.x -
-            speech.offsetWidth / 2 +
-            instruction.offsetWidth / 2
-          );
-        };
-        const instructionY = () => {
-          const target = positionInStage(agent);
-          const origin = positionInStage(speech);
-          return (
-            target.y +
-            agent.offsetWidth / 2 -
-            origin.y -
-            speech.offsetHeight / 2
-          );
-        };
-        const collapsedX = (node: HTMLElement) =>
-          agent.offsetLeft +
-          agent.offsetWidth / 2 -
-          node.offsetLeft -
-          node.offsetWidth / 2;
-        const collapsedY = (node: HTMLElement) =>
-          agent.offsetTop +
-          agent.offsetWidth / 2 -
-          node.offsetTop -
-          node.offsetHeight / 2;
+  .host-demo[data-step='1'] .beam-input,
+  .host-demo[data-step='2'] .beam-input,
+  .host-demo[data-step='3'] .beam-input,
+  .host-demo[data-step='4'] .beam-input,
+  .host-demo[data-step='5'] .beam-input {
+    stroke-dashoffset: 0;
+    opacity: 0.8;
+  }
 
-        const flow = gsap.fromTo(
-          art.querySelector('.network-signal'),
-          { strokeDashoffset: 0 },
-          {
-            strokeDashoffset: -232,
-            duration: 2.8,
-            ease: 'none',
-            repeat: -1,
-            paused: true,
-          },
-        );
-        const visibility = new IntersectionObserver(([entry]) => {
-          if (entry?.isIntersecting && !document.hidden) flow.play();
-          else flow.pause();
-        });
-        visibility.observe(art);
-        const onVisibility = () => {
-          const rect = art.getBoundingClientRect();
-          if (
-            !document.hidden &&
-            rect.bottom > 0 &&
-            rect.top < window.innerHeight
-          )
-            flow.play();
-          else flow.pause();
-        };
-        document.addEventListener('visibilitychange', onVisibility);
-        const timeline = gsap.timeline({
-          defaults: { ease: 'none' },
-          scrollTrigger: {
-            // 桌面先让整组图例进入视野，再固定舞台完成展开与左移。
-            // 手机不固定上下堆叠的整块内容，改用 pi 所在图例作为触发点。
-            trigger: desktop ? stage : art,
-            start: desktop
-              ? () =>
-                  `top ${Math.max(24, (window.innerHeight - stage.offsetHeight) / 2)}px`
-              : 'center 62%',
-            end: () =>
-              `+=${desktop ? parseFloat(getComputedStyle(scrollSpace).paddingBottom) : Math.round(window.innerHeight * 0.8)}`,
-            pin: desktop ? stage : false,
-            pinSpacing: false,
-            anticipatePin: 1,
-            scrub: 0.85,
-            invalidateOnRefresh: true,
-          },
-        });
-        gsap.set(speech, { opacity: 1, x: 0, y: 0, scale: 1 });
-        // 各段交叠接续：卡片还在展开时整组开始左移，避免每段都停下来。
-        timeline
-          .to(
-            speech,
-            {
-              x: instructionX,
-              y: instructionY,
-              scale: 0.65,
-              duration: 0.72,
-              ease: 'power1.in',
-            },
-            0,
-          )
-          .to(speaker, { opacity: 0, y: -6, duration: 0.45 }, 0.2)
-          .to(speech, { opacity: 0, duration: 0.32 }, 0.4)
-          .fromTo(
-            agent,
-            { scale: 1.12 },
-            { scale: 1, duration: 1.2, ease: 'sine.out' },
-            0.35,
-          )
-          .fromTo(
-            art.querySelector('.agent-burst'),
-            { opacity: 0, scale: 0.85 },
-            { opacity: 0.6, scale: 1.3, duration: 0.12 },
-            0.36,
-          )
-          .to(
-            art.querySelector('.agent-burst'),
-            { opacity: 0, scale: 4.4, duration: 0.7, ease: 'sine.out' },
-            0.48,
-          )
-          .fromTo(
-            art.querySelector('.agent-halo'),
-            { opacity: 0.2, scale: 0.7 },
-            { opacity: 1, scale: 1.5, duration: 0.9, ease: 'sine.out' },
-            0.3,
-          )
-          .fromTo(
-            art.querySelector('.network-grid'),
-            { opacity: 0 },
-            { opacity: 0.13, duration: 0.9 },
-            0.4,
-          )
-          .fromTo(
-            art.querySelector('.network-paths'),
-            { opacity: 0, scale: 0.65, transformOrigin: '50% 50%' },
-            { opacity: 1, scale: 1, duration: 0.9, ease: 'sine.out' },
-            0.45,
-          );
+  .host-demo[data-step='1'] .beam-input-flow {
+    opacity: 0.9;
+    animation: host-beam-flow 1.1s linear infinite;
+  }
 
-        surroundingNodes.forEach((node, index) => {
-          timeline.fromTo(
-            node,
-            {
-              opacity: 0,
-              scale: 0.28,
-              x: () => collapsedX(node),
-              y: () => collapsedY(node),
-            },
-            {
-              opacity: 1,
-              scale: 1,
-              x: 0,
-              y: 0,
-              duration: 1.05,
-              ease: 'power2.out',
-            },
-            0.35 + index * 0.035,
-          );
-        });
+  .host-demo[data-step='1'] .agent-burst {
+    animation: host-agent-burst 0.9s var(--ease-expo) forwards;
+  }
 
-        timeline
-          .fromTo(
-            art.querySelectorAll('.hp-new, .record-saved'),
-            { opacity: 0 },
-            { opacity: 1, duration: 0.55 },
-            1.05,
-          )
-          .to(
-            art.querySelector('.agent-halo'),
-            { scale: 1, opacity: 0.7, duration: 0.9, ease: 'sine.inOut' },
-            1.2,
-          )
-          .fromTo(
-            art,
-            { x: centeredX },
-            { x: 0, duration: 1.5, ease: 'sine.inOut' },
-            1,
-          )
-          .fromTo(
-            copy,
-            { opacity: 0, x: 16, y: 8 },
-            { opacity: 1, x: 0, y: 0, duration: 0.7, ease: 'sine.out' },
-            2,
-          );
-        // 恢复滚动位置时直接呈现对应画面，避免先显示未初始化的文案与图例。
-        timeline.scrollTrigger?.refresh();
-        timeline.totalProgress(timeline.scrollTrigger?.progress ?? 0);
-        gsap.set(stage, { visibility: 'visible' });
-
-        return () => {
-          visibility.disconnect();
-          document.removeEventListener('visibilitychange', onVisibility);
-        };
-      },
+  .host-demo[data-step='1'] .agent-core,
+  .host-demo[data-step='2'] .agent-core,
+  .host-demo[data-step='3'] .agent-core,
+  .host-demo[data-step='4'] .agent-core,
+  .host-demo[data-step='5'] .agent-core {
+    border-color: color-mix(
+      in srgb,
+      var(--color-accent) 68%,
+      var(--color-line)
     );
-  });
+  }
+
+  .host-demo[data-step='1'] .agent-core {
+    transform: scale(1.04);
+  }
+
+  .host-demo[data-step='1'] .agent-halo,
+  .host-demo[data-step='2'] .agent-halo,
+  .host-demo[data-step='3'] .agent-halo,
+  .host-demo[data-step='4'] .agent-halo,
+  .host-demo[data-step='5'] .agent-halo {
+    opacity: 0.9;
+    transform: scale(1.12);
+    animation: host-halo-breathe 3.6s ease-in-out infinite;
+  }
+
+  /* Step 2：查阅规则与装备 */
+  .host-demo[data-step='2'] .beam-read,
+  .host-demo[data-step='3'] .beam-read,
+  .host-demo[data-step='4'] .beam-read,
+  .host-demo[data-step='5'] .beam-read {
+    stroke-dashoffset: 0;
+    opacity: 0.72;
+  }
+
+  .host-demo[data-step='2'] .beam-read-flow,
+  .host-demo[data-step='3'] .beam-read-flow,
+  .host-demo[data-step='4'] .beam-read-flow,
+  .host-demo[data-step='5'] .beam-read-flow {
+    opacity: 0.85;
+    animation: host-beam-flow 2.2s linear infinite;
+  }
+
+  .host-demo[data-step='2'] .dot-read,
+  .host-demo[data-step='3'] .dot-read,
+  .host-demo[data-step='4'] .dot-read,
+  .host-demo[data-step='5'] .dot-read {
+    fill: var(--color-accent);
+  }
+
+  .host-demo[data-step='2'] .node-doc,
+  .host-demo[data-step='3'] .node-doc,
+  .host-demo[data-step='4'] .node-doc,
+  .host-demo[data-step='5'] .node-doc,
+  .host-demo[data-step='2'] .node-gear,
+  .host-demo[data-step='3'] .node-gear,
+  .host-demo[data-step='4'] .node-gear,
+  .host-demo[data-step='5'] .node-gear {
+    opacity: 1;
+  }
+
+  .host-demo[data-step='2'] .node-doc,
+  .host-demo[data-step='2'] .node-gear {
+    border-color: color-mix(
+      in srgb,
+      var(--color-accent) 55%,
+      var(--color-line)
+    );
+    box-shadow:
+      var(--shadow-panel),
+      0 0 0 1px color-mix(in srgb, var(--color-accent) 20%, transparent),
+      0 0 24px -10px color-mix(in srgb, var(--color-accent) 50%, transparent);
+    transform: translateY(-2px);
+  }
+
+  .host-demo[data-step='2'] .doc-read-badge,
+  .host-demo[data-step='3'] .doc-read-badge,
+  .host-demo[data-step='4'] .doc-read-badge,
+  .host-demo[data-step='5'] .doc-read-badge {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    transition-delay: 0.16s;
+  }
+
+  /* Step 3：掷骰检定（暖金高亮） */
+  .host-demo[data-step='3'] .beam-dice,
+  .host-demo[data-step='4'] .beam-dice,
+  .host-demo[data-step='5'] .beam-dice {
+    stroke-dashoffset: 0;
+    opacity: 0.78;
+  }
+
+  .host-demo[data-step='3'] .beam-dice-flow,
+  .host-demo[data-step='4'] .beam-dice-flow,
+  .host-demo[data-step='5'] .beam-dice-flow {
+    opacity: 0.9;
+    animation: host-beam-flow 2s linear infinite;
+  }
+
+  .host-demo[data-step='3'] .dot-dice,
+  .host-demo[data-step='4'] .dot-dice,
+  .host-demo[data-step='5'] .dot-dice {
+    fill: var(--color-accent-warm);
+  }
+
+  .host-demo[data-step='3'] .node-dice,
+  .host-demo[data-step='4'] .node-dice,
+  .host-demo[data-step='5'] .node-dice {
+    opacity: 1;
+  }
+
+  .host-demo[data-step='3'] .node-dice {
+    border-color: color-mix(
+      in srgb,
+      var(--color-accent-warm) 62%,
+      var(--color-line)
+    );
+    box-shadow:
+      var(--shadow-panel),
+      0 0 0 1px color-mix(in srgb, var(--color-accent-warm) 22%, transparent),
+      0 0 26px -10px
+        color-mix(in srgb, var(--color-accent-warm) 55%, transparent);
+    transform: translateY(-2px);
+  }
+
+  .dice-graphic[data-rolling='true'] .dice-svg {
+    animation: host-dice-spin 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .dice-graphic[data-settled='true'] .dice-face {
+    animation: host-dice-settle 0.34s var(--ease-expo);
+  }
+
+  /* Step 4：状态写入（成功微光） */
+  .host-demo[data-step='4'] .beam-state,
+  .host-demo[data-step='5'] .beam-state {
+    stroke-dashoffset: 0;
+    opacity: 0.78;
+  }
+
+  .host-demo[data-step='4'] .beam-state-flow,
+  .host-demo[data-step='5'] .beam-state-flow {
+    opacity: 0.9;
+    animation: host-beam-flow 2.1s linear infinite;
+  }
+
+  .host-demo[data-step='4'] .dot-state,
+  .host-demo[data-step='5'] .dot-state {
+    fill: var(--color-success);
+  }
+
+  .host-demo[data-step='4'] .node-state,
+  .host-demo[data-step='5'] .node-state {
+    opacity: 1;
+  }
+
+  .host-demo[data-step='4'] .node-state {
+    border-color: color-mix(
+      in srgb,
+      var(--color-success) 56%,
+      var(--color-line)
+    );
+    box-shadow:
+      var(--shadow-panel),
+      0 0 0 1px color-mix(in srgb, var(--color-success) 20%, transparent),
+      0 0 26px -10px color-mix(in srgb, var(--color-success) 50%, transparent);
+    transform: translateY(-2px);
+  }
+
+  .host-demo[data-step='4'] .state-old,
+  .host-demo[data-step='5'] .state-old {
+    opacity: 0.45;
+    text-decoration: line-through;
+  }
+
+  .host-demo[data-step='4'] .state-new,
+  .host-demo[data-step='5'] .state-new {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: 0.14s;
+  }
+
+  .host-demo[data-step='4'] .state-saved,
+  .host-demo[data-step='5'] .state-saved {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: 0.28s;
+  }
+
+  /* Step 5：主持人真实消息到达并流式输出 */
+  .host-demo[data-step='5'] .host-message {
+    opacity: 1;
+    border-color: color-mix(
+      in srgb,
+      var(--color-accent) 42%,
+      var(--color-line)
+    );
+    box-shadow:
+      var(--shadow-panel),
+      0 0 0 1px color-mix(in srgb, var(--color-accent) 14%, transparent),
+      0 0 24px -12px color-mix(in srgb, var(--color-accent) 42%, transparent);
+    animation: host-msg-arrive 0.45s var(--ease-expo);
+  }
+
+  .host-demo[data-step='5'] .host-msg-badge {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* 步骤胶囊状态 */
+  .step-pill[data-state='done'] {
+    color: var(--color-foreground);
+  }
+
+  .step-pill[data-state='active'] {
+    background: color-mix(in srgb, var(--color-accent) 16%, transparent);
+    color: var(--color-accent);
+  }
+
+  .step-pill[data-host-step-btn='3'][data-state='active'] {
+    background: color-mix(in srgb, var(--color-accent-warm) 18%, transparent);
+    color: var(--color-accent-warm);
+  }
+
+  .step-pill[data-host-step-btn='4'][data-state='active'] {
+    background: color-mix(in srgb, var(--color-success) 18%, transparent);
+    color: var(--color-success);
+  }
+
+  .scenario-btn[aria-pressed='true'] {
+    background: var(--color-surface-active);
+    color: var(--color-foreground);
+  }
+
+  @keyframes host-beam-flow {
+    from {
+      stroke-dashoffset: 100;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes host-agent-burst {
+    0% {
+      opacity: 0;
+      transform: scale(0.88);
+    }
+    18% {
+      opacity: 0.65;
+    }
+    100% {
+      opacity: 0;
+      transform: scale(3.2);
+    }
+  }
+
+  @keyframes host-halo-breathe {
+    0%,
+    100% {
+      opacity: 0.72;
+      transform: scale(1.06);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.22);
+    }
+  }
+
+  @keyframes host-bubble-pulse {
+    0% {
+      transform: scale(0.985);
+    }
+    50% {
+      transform: scale(1.015);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes host-dice-spin {
+    0% {
+      transform: rotate(0deg) scale(0.92);
+    }
+    45% {
+      transform: rotate(16deg) scale(1.1);
+    }
+    75% {
+      transform: rotate(-8deg) scale(1.02);
+    }
+    100% {
+      transform: rotate(0deg) scale(1);
+    }
+  }
+
+  @keyframes host-dice-settle {
+    0% {
+      transform: scale(1.26);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes host-msg-arrive {
+    0% {
+      transform: translateY(5px);
+    }
+    100% {
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes host-think-bounce {
+    0%,
+    80%,
+    100% {
+      opacity: 0.35;
+      transform: translateY(0);
+    }
+    40% {
+      opacity: 1;
+      transform: translateY(-2.5px);
+    }
+  }
+</style>
+
+<script>
+  type ScenarioId = 'attack' | 'inspect';
+
+  interface ScenarioConfig {
+    action: string;
+    docFile: string;
+    docHeading: string;
+    docBody: string;
+    gearCategory: string;
+    gearName: string;
+    gearStat: string;
+    diceFormula: string;
+    diceResult: number;
+    diceSides: number;
+    stateFile: string;
+    stateOld: string;
+    stateNew: string;
+    badge: string;
+    verdict: string;
+  }
+
+  const STEP_THINKING_LABELS: Record<number, string> = {
+    0: '等待玩家行动…',
+    1: '正在理解你的行动…',
+    2: '正在查阅规则与装备…',
+    3: '正在掷骰检定…',
+    4: '正在将状态写入文档…',
+  };
+
+  const SCENARIOS: Record<ScenarioId, ScenarioConfig> = {
+    attack: {
+      action: '我用木棍攻击挡路的守卫。',
+      docFile: '规则/伤害.md',
+      docHeading: '## 伤害结算',
+      docBody: '读取武器伤害，扣除目标生命值',
+      gearCategory: '角色 / 装备',
+      gearName: '木棍',
+      gearStat: 'damage = "1d6"',
+      diceFormula: '1d6',
+      diceResult: 4,
+      diceSides: 6,
+      stateFile: '怪物/守卫.toml',
+      stateOld: '− hp = 9',
+      stateNew: '+ hp = 5',
+      badge: '守卫 HP 9 → 5',
+      verdict:
+        '木棍重重砸在守卫肩头，他闷哼一声踉跄后退，手中长矛险些脱手。接下来打算怎么做？',
+    },
+    inspect: {
+      action: '我借着火把光检查石门缝隙。',
+      docFile: '规则/侦查.md',
+      docHeading: '## 机关检定',
+      docBody: '持光源检定感知，成功揭示机关',
+      gearCategory: '角色 / 光源',
+      gearName: '火把',
+      gearStat: 'light = "6m"',
+      diceFormula: '1d20',
+      diceResult: 17,
+      diceSides: 20,
+      stateFile: '场景/石门.toml',
+      stateOld: '− trap = "隐藏"',
+      stateNew: '+ trap = "已发现"',
+      badge: '机关 · 已发现',
+      verdict:
+        '火把的光扫过门前，北侧平整地砖边缘露出一道极细的压板缝隙，你及时停住了脚步。要绕过去还是试着卡住机关？',
+    },
+  };
+
+  const STEP_TIMINGS: ReadonlyArray<{ step: number; delay: number }> = [
+    { step: 1, delay: 0 },
+    { step: 2, delay: 550 },
+    { step: 3, delay: 1200 },
+    { step: 4, delay: 1950 },
+    { step: 5, delay: 2550 },
+  ];
+
+  let hostCleanup: (() => void) | undefined;
+
+  function cleanupHostDemo() {
+    hostCleanup?.();
+    hostCleanup = undefined;
+  }
+
+  function initHostDemo() {
+    cleanupHostDemo();
+
+    const root = document.querySelector<HTMLElement>('[data-host-demo]');
+    if (!root) return;
+
+    const actionEl = root.querySelector<HTMLElement>('[data-host-action]');
+    const docFileEl = root.querySelector<HTMLElement>('[data-host-doc-file]');
+    const docHeadingEl = root.querySelector<HTMLElement>(
+      '[data-host-doc-heading]',
+    );
+    const docBodyEl = root.querySelector<HTMLElement>('[data-host-doc-body]');
+    const gearCategoryEl = root.querySelector<HTMLElement>(
+      '[data-host-gear-category]',
+    );
+    const gearNameEl = root.querySelector<HTMLElement>('[data-host-gear-name]');
+    const gearStatEl = root.querySelector<HTMLElement>('[data-host-gear-stat]');
+    const diceGraphicEl = root.querySelector<HTMLElement>(
+      '[data-host-dice-graphic]',
+    );
+    const diceFaceEl = root.querySelector<HTMLElement>('[data-host-dice-face]');
+    const diceExprEl = root.querySelector<HTMLElement>('[data-host-dice-expr]');
+    const stateFileEl = root.querySelector<HTMLElement>(
+      '[data-host-state-file]',
+    );
+    const stateOldEl = root.querySelector<HTMLElement>('[data-host-state-old]');
+    const stateNewEl = root.querySelector<HTMLElement>('[data-host-state-new]');
+    const verdictEl = root.querySelector<HTMLElement>('[data-host-verdict]');
+    const msgStatusEl = root.querySelector<HTMLElement>(
+      '[data-host-msg-status]',
+    );
+    const msgBadgeEl = root.querySelector<HTMLElement>('[data-host-msg-badge]');
+    const thinkingWrapEl = root.querySelector<HTMLElement>(
+      '[data-host-thinking]',
+    );
+    const thinkingTextEl = root.querySelector<HTMLElement>(
+      '[data-host-thinking-text]',
+    );
+    const stepButtons = Array.from(
+      root.querySelectorAll<HTMLButtonElement>('[data-host-step-btn]'),
+    );
+    const scenarioButtons = Array.from(
+      root.querySelectorAll<HTMLButtonElement>('[data-host-scenario-btn]'),
+    );
+    const replayButton =
+      root.querySelector<HTMLButtonElement>('[data-host-replay]');
+
+    const reducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    let currentScenario: ScenarioId = 'attack';
+    let hasPlayed = false;
+    let observer: IntersectionObserver | undefined;
+    const timers: number[] = [];
+    let diceInterval: number | undefined;
+    let streamTimer: number | undefined;
+
+    const clearStream = () => {
+      if (streamTimer !== undefined) {
+        window.clearTimeout(streamTimer);
+        streamTimer = undefined;
+      }
+      verdictEl?.removeAttribute('data-typing');
+    };
+
+    const clearSchedule = () => {
+      while (timers.length) {
+        const id = timers.pop();
+        if (id !== undefined) window.clearTimeout(id);
+      }
+      if (diceInterval !== undefined) {
+        window.clearInterval(diceInterval);
+        diceInterval = undefined;
+      }
+      clearStream();
+      diceGraphicEl?.removeAttribute('data-rolling');
+      diceGraphicEl?.removeAttribute('data-settled');
+    };
+
+    const streamHostReply = (text: string, animate: boolean) => {
+      clearStream();
+      if (!verdictEl) return;
+      if (thinkingWrapEl) thinkingWrapEl.hidden = true;
+      verdictEl.hidden = false;
+      if (msgStatusEl) msgStatusEl.textContent = animate ? '回复中…' : '刚刚';
+
+      if (!animate || reducedMotion) {
+        verdictEl.textContent = text;
+        if (msgStatusEl) msgStatusEl.textContent = '刚刚';
+        return;
+      }
+
+      const chars = Array.from(text);
+      let cursor = 0;
+      verdictEl.textContent = '';
+      verdictEl.dataset.typing = 'true';
+
+      const nextChar = () => {
+        const ch = chars[cursor++];
+        verdictEl.textContent = chars.slice(0, cursor).join('');
+        if (cursor >= chars.length) {
+          clearStream();
+          if (msgStatusEl) msgStatusEl.textContent = '刚刚';
+          return;
+        }
+        const delay = /[，。！？]/.test(ch) ? 110 : 28;
+        streamTimer = window.setTimeout(nextChar, delay);
+      };
+
+      nextChar();
+    };
+
+    const syncDiceFinal = (config: ScenarioConfig) => {
+      if (diceFaceEl) diceFaceEl.textContent = String(config.diceResult);
+      if (diceExprEl) {
+        diceExprEl.textContent = `${config.diceFormula} → ${config.diceResult}`;
+      }
+    };
+
+    const syncStepPills = (step: number) => {
+      stepButtons.forEach((button) => {
+        const pillStep = Number(button.dataset.hostStepBtn);
+        if (step === pillStep) {
+          button.dataset.state = 'active';
+          button.setAttribute('aria-current', 'step');
+        } else if (step > pillStep) {
+          button.dataset.state = 'done';
+          button.removeAttribute('aria-current');
+        } else {
+          button.dataset.state = 'idle';
+          button.removeAttribute('aria-current');
+        }
+      });
+    };
+
+    const runDiceRoll = (config: ScenarioConfig) => {
+      if (diceInterval !== undefined) {
+        window.clearInterval(diceInterval);
+        diceInterval = undefined;
+      }
+      if (reducedMotion || !diceFaceEl || !diceExprEl || !diceGraphicEl) {
+        syncDiceFinal(config);
+        return;
+      }
+
+      diceGraphicEl.removeAttribute('data-settled');
+      diceGraphicEl.dataset.rolling = 'true';
+
+      let ticks = 0;
+      let lastRoll = config.diceResult;
+      const totalTicks = 5;
+
+      const pickRandom = () => {
+        let next = Math.floor(Math.random() * config.diceSides) + 1;
+        if (next === lastRoll) {
+          next = (next % config.diceSides) + 1;
+        }
+        lastRoll = next;
+        return next;
+      };
+
+      const first = pickRandom();
+      diceFaceEl.textContent = String(first);
+      diceExprEl.textContent = `${config.diceFormula} → ${first}`;
+      ticks += 1;
+
+      diceInterval = window.setInterval(() => {
+        if (ticks < totalTicks) {
+          const rolled = pickRandom();
+          diceFaceEl.textContent = String(rolled);
+          diceExprEl.textContent = `${config.diceFormula} → ${rolled}`;
+          ticks += 1;
+          return;
+        }
+        if (diceInterval !== undefined) {
+          window.clearInterval(diceInterval);
+          diceInterval = undefined;
+        }
+        syncDiceFinal(config);
+        diceGraphicEl.removeAttribute('data-rolling');
+        diceGraphicEl.dataset.settled = 'true';
+      }, 70);
+    };
+
+    const applyStep = (step: number, animate: boolean) => {
+      root.dataset.step = String(step);
+      syncStepPills(step);
+      const config = SCENARIOS[currentScenario];
+      if (step === 3 && animate) {
+        runDiceRoll(config);
+      } else {
+        syncDiceFinal(config);
+      }
+
+      if (step < 5) {
+        clearStream();
+        if (thinkingWrapEl) thinkingWrapEl.hidden = false;
+        if (thinkingTextEl) {
+          thinkingTextEl.textContent =
+            STEP_THINKING_LABELS[step] ?? '正在处理行动…';
+        }
+        if (msgStatusEl) {
+          msgStatusEl.textContent = step === 0 ? '待命' : '思考中';
+        }
+        if (verdictEl) verdictEl.hidden = true;
+      } else {
+        streamHostReply(config.verdict, animate);
+      }
+    };
+
+    const applyScenarioContent = (id: ScenarioId) => {
+      currentScenario = id;
+      const config = SCENARIOS[id];
+      root.dataset.scenario = id;
+
+      if (actionEl) actionEl.textContent = config.action;
+      if (docFileEl) docFileEl.textContent = config.docFile;
+      if (docHeadingEl) docHeadingEl.textContent = config.docHeading;
+      if (docBodyEl) docBodyEl.textContent = config.docBody;
+      if (gearCategoryEl) gearCategoryEl.textContent = config.gearCategory;
+      if (gearNameEl) gearNameEl.textContent = config.gearName;
+      if (gearStatEl) gearStatEl.textContent = config.gearStat;
+      if (stateFileEl) stateFileEl.textContent = config.stateFile;
+      if (stateOldEl) stateOldEl.textContent = config.stateOld;
+      if (stateNewEl) stateNewEl.textContent = config.stateNew;
+      if (msgBadgeEl) msgBadgeEl.textContent = config.badge;
+      if (verdictEl) verdictEl.textContent = config.verdict;
+      syncDiceFinal(config);
+
+      scenarioButtons.forEach((button) => {
+        const active = button.dataset.hostScenarioBtn === id;
+        button.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    };
+
+    const playSequence = () => {
+      clearSchedule();
+      hasPlayed = true;
+
+      if (reducedMotion) {
+        applyStep(5, false);
+        return;
+      }
+
+      // 回到初始态并强制回流，确保重播时脉冲与光束从起点平滑展开。
+      applyStep(0, false);
+      void root.offsetWidth;
+
+      STEP_TIMINGS.forEach(({ step, delay }) => {
+        if (delay === 0) {
+          applyStep(step, false);
+          return;
+        }
+        const id = window.setTimeout(() => {
+          applyStep(step, step === 3 || step === 5);
+        }, delay);
+        timers.push(id);
+      });
+    };
+
+    stepButtons.forEach((button) => {
+      button.addEventListener(
+        'click',
+        () => {
+          const targetStep = Number(button.dataset.hostStepBtn);
+          if (!targetStep) return;
+          clearSchedule();
+          hasPlayed = true;
+          if (!reducedMotion && root.dataset.step === String(targetStep)) {
+            root.dataset.step = '0';
+            void root.offsetWidth;
+          }
+          applyStep(targetStep, targetStep === 3);
+        },
+        { signal },
+      );
+    });
+
+    scenarioButtons.forEach((button) => {
+      button.addEventListener(
+        'click',
+        () => {
+          const id = button.dataset.hostScenarioBtn as ScenarioId | undefined;
+          if (!id || !(id in SCENARIOS)) return;
+          applyScenarioContent(id);
+          if (reducedMotion) {
+            clearSchedule();
+            applyStep(5, false);
+            return;
+          }
+          playSequence();
+        },
+        { signal },
+      );
+    });
+
+    replayButton?.addEventListener(
+      'click',
+      () => {
+        playSequence();
+      },
+      { signal },
+    );
+
+    applyScenarioContent('attack');
+
+    if (reducedMotion) {
+      applyStep(5, false);
+    } else {
+      applyStep(0, false);
+      observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries.some((entry) => entry.isIntersecting);
+          if (!visible || hasPlayed) return;
+          observer?.disconnect();
+          observer = undefined;
+          playSequence();
+        },
+        { threshold: 0.3 },
+      );
+      observer.observe(root);
+    }
+
+    hostCleanup = () => {
+      clearSchedule();
+      observer?.disconnect();
+      observer = undefined;
+      controller.abort();
+    };
+  }
+
+  document.addEventListener('astro:page-load', initHostDemo);
+  document.addEventListener('astro:before-swap', cleanupHostDemo);
 </script>

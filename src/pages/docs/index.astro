@@ -9,6 +9,34 @@ const headings = tree.map((section) => ({
   slug: 'section-' + section.id,
   text: section.title,
 }));
+
+const sectionIconPaths: Record<string, string> = {
+  'getting-started':
+    'M8 6.5 13 10l-5 3.5v-7ZM10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z',
+  play: 'M5.5 3h9A2.5 2.5 0 0 1 17 5.5v9a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 3 14.5v-9A2.5 2.5 0 0 1 5.5 3ZM6.5 6.5h.01M10 10h.01M13.5 13.5h.01',
+  modules:
+    'M2.5 6.5v-2A1.5 1.5 0 0 1 4 3h4l2 3h6A1.5 1.5 0 0 1 17.5 7.5v8A1.5 1.5 0 0 1 16 17H4a1.5 1.5 0 0 1-1.5-1.5v-9Z',
+  reference: 'M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM10 9v5m0-8h.01',
+};
+
+const quickStarts = [
+  {
+    badge: '新手入门',
+    title: '认识 TARP',
+    description: '准备桌面应用、连接模型、载入模组，开始第一场冒险。',
+    href: '/docs/getting-started/introduction/',
+    iconPath: sectionIconPaths['getting-started'],
+    warm: false,
+  },
+  {
+    badge: '作者指南',
+    title: '模组结构',
+    description: '了解目录组织、自定义字段与表达式，编写自己的故事。',
+    href: '/docs/modules/structure/',
+    iconPath: sectionIconPaths.modules,
+    warm: true,
+  },
+];
 ---
 
 <DocsLayout
@@ -16,31 +44,72 @@ const headings = tree.map((section) => ({
   description="TARP 使用与模组创作文档。"
   headings={headings}
 >
-  <header class="border-b border-line pb-7">
-    <p class="text-xs text-subtle">使用手册</p>
+  <header class="border-b border-line pb-8">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <p class="text-sm font-medium tracking-[0.12em] text-accent">使用手册</p>
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-raised/70 px-2.5 py-0.5 text-[11px] text-subtle">
+        <span>当前适用</span>
+        <span class="font-mono font-medium text-foreground tabular-nums">
+          {site.version}
+        </span>
+      </span>
+    </div>
     <h1 class="mt-3 font-display text-[30px] leading-snug font-semibold tracking-[-0.025em] sm:text-[34px]">
       TARP 文档
     </h1>
-    <p class="mt-4 text-[15px] leading-7 text-muted">
-      第一次使用，先看
-      <a
-        href="/docs/getting-started/introduction/"
-        class="text-link underline decoration-link/40 underline-offset-4 hover:decoration-current"
-      >
-        认识 TARP
-      </a>
-      ，准备应用后，再按“第一次冒险”连接模型、载入模组并选好角色。想写自己的故事，可以从
-      <a
-        href="/docs/modules/structure/"
-        class="text-link underline decoration-link/40 underline-offset-4 hover:decoration-current"
-      >
-        模组结构
-      </a>
-      开始。
+    <p class="mt-3.5 text-[15px] leading-7 text-muted">
+      无论你是准备开启第一局跑团的新玩家，还是想自定义规则与故事的模组作者，都可以从这里快速上手。
     </p>
-    <p class="mt-5 border-l-2 border-accent bg-canvas px-4 py-3 text-[13px] leading-6 text-muted">
-      文档对应 {site.version}，安装与下载见「认识 TARP」。
-    </p>
+
+    <div class="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+      {quickStarts.map((item) => (
+        <a
+          href={item.href}
+          class="surface-card group flex items-start gap-3.5 rounded-2xl p-4 transition-colors duration-200 hover:border-accent/45"
+        >
+          <span
+            class:list={[
+              'grid size-9 shrink-0 place-items-center rounded-xl border',
+              item.warm
+                ? 'border-accent-warm/25 bg-accent-warm/10 text-accent-warm'
+                : 'border-accent/25 bg-accent/10 text-accent',
+            ]}
+            aria-hidden="true"
+          >
+            <svg
+              class="size-4"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d={item.iconPath} />
+            </svg>
+          </span>
+          <span class="min-w-0 flex-1">
+            <span class="flex items-center justify-between gap-2">
+              <span class="text-xs font-medium text-subtle">
+                {item.badge} ·{' '}
+                <strong class="font-semibold text-foreground transition-colors group-hover:text-link">
+                  {item.title}
+                </strong>
+              </span>
+              <span
+                class="shrink-0 text-sm text-subtle transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:text-link motion-reduce:transition-none"
+                aria-hidden="true"
+              >
+                →
+              </span>
+            </span>
+            <span class="mt-1.5 block text-xs leading-5 text-muted">
+              {item.description}
+            </span>
+          </span>
+        </a>
+      ))}
+    </div>
   </header>
 
   <div>
@@ -49,55 +118,68 @@ const headings = tree.map((section) => ({
         class="border-b border-line py-8 last:border-0"
         aria-labelledby={'section-' + section.id}
       >
-        <div class="flex items-baseline justify-between gap-4">
-          <h2
-            id={'section-' + section.id}
-            data-doc-heading
-            class="text-xl font-semibold tracking-[-0.015em]"
-          >
-            {section.title}
-          </h2>
-          <span class="shrink-0 font-mono text-[11px] text-subtle">
+        <div class="flex items-center justify-between gap-4">
+          <div class="flex min-w-0 items-center gap-3">
+            <span
+              class="grid size-8 shrink-0 place-items-center rounded-lg border border-accent/20 bg-accent/10 text-accent"
+              aria-hidden="true"
+            >
+              <svg
+                class="size-4"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d={
+                    sectionIconPaths[section.id] ??
+                    sectionIconPaths['getting-started']
+                  }
+                />
+              </svg>
+            </span>
+            <h2
+              id={'section-' + section.id}
+              data-doc-heading
+              class="text-xl font-semibold tracking-[-0.015em]"
+            >
+              {section.title}
+            </h2>
+          </div>
+          <span class="shrink-0 rounded-full border border-line bg-surface-raised/70 px-2.5 py-0.5 font-mono text-[11px] text-subtle tabular-nums">
             {section.entries.length} 篇
           </span>
         </div>
-        <p class="mt-2 text-sm leading-6 text-muted">{section.description}</p>
-        <ul class="mt-4">
+        <p class="mt-2.5 text-sm leading-6 text-muted">{section.description}</p>
+        <ul class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
           {section.entries.map((entry) => (
-            <li class="border-b border-line/65 last:border-0">
+            <li>
               <a
                 href={docHref(entry)}
-                class="group flex items-start gap-3 py-3.5"
+                class="group flex h-full items-start justify-between gap-3 rounded-xl border border-line/80 bg-canvas/55 p-4 transition-colors hover:border-accent/45 hover:bg-surface-raised/60"
               >
-                <svg
-                  class="mt-0.5 size-4 shrink-0 text-subtle transition-colors group-hover:text-link"
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.3"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M11.5 2.5H5a1.5 1.5 0 0 0-1.5 1.5v12A1.5 1.5 0 0 0 5 17.5h10a1.5 1.5 0 0 0 1.5-1.5V7.5m-5-5 5 5h-5v-5M6.5 11h7m-7 3h5" />
-                </svg>
                 <span class="min-w-0 flex-1">
-                  <span class="text-[14px] font-medium transition-colors group-hover:text-link">
-                    {entry.data.title}
+                  <span class="flex flex-wrap items-center gap-2">
+                    <span class="text-sm font-medium text-foreground transition-colors group-hover:text-link">
+                      {entry.data.title}
+                    </span>
+                    {entry.data.status === 'draft' && (
+                      <span class="shrink-0 rounded border border-accent-warm/30 bg-accent-warm/10 px-1.5 py-0.5 text-[10px] leading-none font-medium text-accent-warm">
+                        待完善
+                      </span>
+                    )}
                   </span>
                   {entry.data.description && (
-                    <span class="mt-1 block text-[13px] leading-6 text-subtle">
+                    <span class="mt-1.5 block text-xs leading-5 text-subtle">
                       {entry.data.description}
                     </span>
                   )}
                 </span>
-                {entry.data.status === 'draft' && (
-                  <span class="shrink-0 text-[11px] leading-6 text-subtle">
-                    待完善
-                  </span>
-                )}
                 <span
-                  class="mt-0.5 text-sm text-subtle transition-colors group-hover:text-link"
+                  class="mt-0.5 shrink-0 text-sm text-subtle transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:text-link motion-reduce:transition-none"
                   aria-hidden="true"
                 >
                   →

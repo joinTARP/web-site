@@ -2,10 +2,16 @@
 import { Image } from 'astro:assets';
 import sutang from '../../assets/demo/sutang.webp';
 import avatar from '../../assets/demo/sutang-avatar.webp';
-import HostAvatar from '../demo/HostAvatar';
-import CompanionDemo from '../demo/CompanionDemo';
+import HostAvatar from '../demo/HostAvatar.astro';
+import CompanionDemo from '../demo/CompanionDemo.astro';
 
-const companionDialogue = '小心！那边好像有陷阱！';
+const companionDialogues = [
+  '小心！那边好像有陷阱！',
+  '先别急着推门，让我听听门后有没有动静。',
+  '这排壁画的刻痕不对劲，火把举近一点看看？',
+  '下陷的地砖反倒不像机关，北侧平整的那块才可疑。',
+];
+const companionDialogue = companionDialogues[0];
 const portraitProps = {
   src: sutang,
   format: 'webp' as const,
@@ -43,9 +49,16 @@ const portraitProps = {
         </p>
         <p class="mt-4 text-base leading-8 text-pretty text-muted">
           不用约时间，也不用担心冷场。想听队友的看法，直接{' '}
-          <span class="companion-mention font-medium whitespace-nowrap text-accent">
+          <button
+            type="button"
+            class="companion-mention mx-0.5 inline-flex cursor-pointer items-baseline rounded-md border border-[color-mix(in_srgb,var(--color-accent)_32%,var(--color-line))] bg-[color-mix(in_srgb,var(--color-accent)_11%,transparent)] px-2 py-0.5 align-baseline text-[0.94em] leading-snug font-medium whitespace-nowrap text-accent transition-[background-color,border-color,box-shadow,transform] duration-200 select-none hover:border-[color-mix(in_srgb,var(--color-accent)_62%,var(--color-line))] hover:bg-[color-mix(in_srgb,var(--color-accent)_18%,transparent)] hover:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-accent)_12%,transparent)] active:scale-[0.96] data-[pinging]:scale-[0.95] data-[pinging]:bg-[color-mix(in_srgb,var(--color-accent)_22%,transparent)]"
+            title="点一下 @ 苏棠试试"
+            aria-label="点一下 @ 苏棠，让它回应一句新台词"
+            aria-controls="companion-quote-box"
+            data-companion-ping
+          >
             @ 它
-          </span>
+          </button>
           。
         </p>
         <a
@@ -72,16 +85,10 @@ const portraitProps = {
           data-companion-portrait
         >
           <div
-            class="pointer-events-none absolute inset-0 -z-1"
+            class="companion-portrait-glow pointer-events-none absolute inset-[-12%] -z-1 rounded-full"
             aria-hidden="true"
             data-companion-glow
-          >
-            <Image
-              class="aspect-2/3 w-full scale-115 object-contain opacity-60 blur-[56px] brightness-115 saturate-160 light:opacity-40 light:brightness-105 light:saturate-140"
-              {...portraitProps}
-              alt=""
-            />
-          </div>
+          />
           <Image
             class="companion-character-portrait relative block aspect-2/3 w-full object-contain [filter:drop-shadow(0_20px_32px_rgba(0,0,0,0.28))] light:[filter:drop-shadow(0_16px_26px_rgba(32,40,48,0.12))]"
             {...portraitProps}
@@ -91,16 +98,38 @@ const portraitProps = {
 
         <!-- 聊天气泡 -->
         <blockquote
-          class="companion-character-quote light:shadow-panel absolute right-2 bottom-2 z-3 w-max max-w-[calc(100%-24px)] rounded-[18px_18px_18px_4px] border border-[color-mix(in_srgb,var(--color-accent)_38%,var(--color-line))] bg-surface/95 px-6 py-4 shadow-[0_18px_42px_-20px_var(--color-shadow)] backdrop-blur-md before:absolute before:-top-1.5 before:left-7 before:size-2.5 before:[transform:rotate(45deg)] before:border-t before:border-l before:border-t-[color-mix(in_srgb,var(--color-accent)_38%,var(--color-line))] before:border-l-[color-mix(in_srgb,var(--color-accent)_38%,var(--color-line))] before:bg-surface before:content-[''] max-sm:right-1/2 max-sm:translate-x-1/2 max-sm:px-5 max-sm:py-3.5"
+          id="companion-quote-box"
+          class="companion-character-quote light:shadow-panel absolute right-2 bottom-2 z-3 w-fit max-w-[min(23rem,calc(100%-24px))] rounded-[18px_18px_18px_4px] border border-[color-mix(in_srgb,var(--color-accent)_38%,var(--color-line))] bg-surface/95 px-6 pt-3.5 pb-4 shadow-[0_18px_42px_-20px_var(--color-shadow)] backdrop-blur-md before:absolute before:-top-1.5 before:left-7 before:size-2.5 before:[transform:rotate(45deg)] before:border-t before:border-l before:border-t-[color-mix(in_srgb,var(--color-accent)_38%,var(--color-line))] before:border-l-[color-mix(in_srgb,var(--color-accent)_38%,var(--color-line))] before:bg-surface before:content-[''] max-sm:inset-x-3 max-sm:right-auto max-sm:mx-auto max-sm:px-5 max-sm:pt-3 max-sm:pb-3.5"
           data-companion-quote
         >
-          <p class="min-w-[12em] min-h-[1.75em] text-[17px] leading-[1.75] text-foreground max-sm:text-[15px]">
-            <span class="sr-only">{companionDialogue.replace('\n', '')}</span>
+          <div class="mb-1.5 flex items-center justify-between gap-3">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-medium tracking-[0.04em] text-subtle">
+              <span
+                class="size-1.5 rounded-full bg-accent/80"
+                aria-hidden="true"
+              ></span>
+              苏棠 · AI 队友
+            </span>
+          </div>
+          <p class="min-h-[1.75em] min-w-[13em] text-[16px] leading-[1.75] text-foreground max-sm:text-[15px]">
+            <span class="sr-only" aria-live="polite" data-companion-sr>
+              {companionDialogue.replace('\n', '')}
+            </span>
+            <span
+              class="companion-thinking hidden items-center gap-1.5 py-2"
+              aria-hidden="true"
+              data-companion-thinking
+            >
+              <span class="companion-dot size-1.5 rounded-full bg-accent/85"></span>
+              <span class="companion-dot size-1.5 rounded-full bg-accent/85"></span>
+              <span class="companion-dot size-1.5 rounded-full bg-accent/85"></span>
+            </span>
             <span
               class="whitespace-pre-line [&[data-typing]::after]:ml-[3px] [&[data-typing]::after]:inline-block [&[data-typing]::after]:h-[1em] [&[data-typing]::after]:w-[1.5px] [&[data-typing]::after]:bg-accent [&[data-typing]::after]:content-[''] [&[data-typing]::after]:[vertical-align:-0.12em]"
               aria-hidden="true"
               data-companion-dialogue
               data-dialogue-text={companionDialogue}
+              data-dialogue-lines={JSON.stringify(companionDialogues)}
             >
               {companionDialogue}
             </span>
@@ -109,13 +138,10 @@ const portraitProps = {
       </figure>
     </div>
 
-    <div
-      class="companion-details grid grid-cols-2 grid-rows-[auto_auto] gap-y-7 mt-16 pt-10 border-t border-t-line max-md:grid-cols-[minmax(0,1fr)] max-md:gap-10 max-md:mt-12 max-md:pt-8"
-      data-companion-details
-    >
+    <div class="companion-details grid grid-cols-2 grid-rows-[auto_auto] gap-y-7 mt-16 pt-10 border-t border-t-line max-md:grid-cols-[minmax(0,1fr)] max-md:gap-10 max-md:mt-12 max-md:pt-8">
       <article
         class="companion-detail grid grid-rows-subgrid [grid-row:span_2] min-w-0 pr-10 [&_+_.companion-detail]:pr-0 [&_+_.companion-detail]:pl-10 [&_+_.companion-detail]:border-l [&_+_.companion-detail]:border-l-line max-lg:pr-6 max-lg:[&_+_.companion-detail]:pl-6 max-md:grid-rows-[auto_auto] max-md:[grid-row:auto] max-md:gap-y-6 max-md:border-l-0 max-md:[&_+_.companion-detail]:grid-rows-[auto_auto] max-md:[&_+_.companion-detail]:[grid-row:auto] max-md:[&_+_.companion-detail]:gap-y-6 max-md:[&_+_.companion-detail]:border-l-0 max-md:[&_+_.companion-detail]:pt-8 max-md:[&_+_.companion-detail]:border-t max-md:[&_+_.companion-detail]:border-t-line max-md:px-0 max-md:[&_+_.companion-detail]:px-0"
-        data-companion-detail
+        data-reveal
       >
         <header class="companion-detail-heading mb-0 [&_h3]:text-[22px] [&_h3]:font-medium [&_h3]:leading-[1.6] [&_p]:mt-3 [&_p]:text-muted [&_p]:text-[14px] [&_p]:leading-[1.9] [&_p]:text-pretty max-lg:[&_h3]:text-[20px] max-md:mb-0 max-md:[&_h3]:text-[21px]">
           <h3>队友怎么参与，你来定</h3>
@@ -126,13 +152,13 @@ const portraitProps = {
           </p>
         </header>
         <div class="companion-settings-preview grid">
-          <CompanionDemo client:visible />
+          <CompanionDemo />
         </div>
       </article>
 
       <article
         class="companion-detail grid grid-rows-subgrid [grid-row:span_2] min-w-0 pr-10 [&_+_.companion-detail]:pr-0 [&_+_.companion-detail]:pl-10 [&_+_.companion-detail]:border-l [&_+_.companion-detail]:border-l-line max-lg:pr-6 max-lg:[&_+_.companion-detail]:pl-6 max-md:grid-rows-[auto_auto] max-md:[grid-row:auto] max-md:gap-y-6 max-md:border-l-0 max-md:[&_+_.companion-detail]:grid-rows-[auto_auto] max-md:[&_+_.companion-detail]:[grid-row:auto] max-md:[&_+_.companion-detail]:gap-y-6 max-md:[&_+_.companion-detail]:border-l-0 max-md:[&_+_.companion-detail]:pt-8 max-md:[&_+_.companion-detail]:border-t max-md:[&_+_.companion-detail]:border-t-line max-md:px-0 max-md:[&_+_.companion-detail]:px-0"
-        data-companion-detail
+        data-reveal
       >
         <header class="companion-detail-heading mb-0 [&_h3]:text-[22px] [&_h3]:font-medium [&_h3]:leading-[1.6] [&_p]:mt-3 [&_p]:text-muted [&_p]:text-[14px] [&_p]:leading-[1.9] [&_p]:text-pretty max-lg:[&_h3]:text-[20px] max-md:mb-0 max-md:[&_h3]:text-[21px]">
           <h3>队友不读取主持的幕后资料</h3>
@@ -216,6 +242,44 @@ const portraitProps = {
 </section>
 
 <style>
+  [data-companion-visual] {
+    --px: 0;
+    --py: 0;
+    --parallax-duration: 0.6s;
+    --parallax-ease: var(--ease-smooth);
+  }
+  [data-companion-visual][data-parallax-active] {
+    --parallax-duration: 0.18s;
+    --parallax-ease: ease-out;
+  }
+  .companion-portrait-glow {
+    background:
+      radial-gradient(
+        ellipse 62% 56% at 50% 42%,
+        color-mix(in srgb, var(--color-accent) 26%, transparent),
+        transparent 72%
+      ),
+      radial-gradient(
+        ellipse 48% 42% at 54% 64%,
+        color-mix(in srgb, var(--color-accent-warm) 16%, transparent),
+        transparent 74%
+      );
+  }
+  [data-companion-quote][data-state='thinking'] [data-companion-thinking] {
+    display: inline-flex;
+  }
+  [data-companion-quote][data-state='thinking'] [data-companion-dialogue] {
+    display: none;
+  }
+  .companion-dot {
+    animation: companion-dot-bounce 0.9s ease-in-out infinite;
+  }
+  .companion-dot:nth-child(2) {
+    animation-delay: 130ms;
+  }
+  .companion-dot:nth-child(3) {
+    animation-delay: 260ms;
+  }
   [data-companion-dialogue][data-typing]::after {
     animation: blink 0.8s steps(1) infinite;
   }
@@ -225,5 +289,138 @@ const portraitProps = {
       color-mix(in srgb, var(--color-canvas) 55%, var(--color-surface)) 50%,
       var(--color-surface) 50%
     );
+  }
+
+  @keyframes companion-dot-bounce {
+    0%,
+    80%,
+    100% {
+      opacity: 0.32;
+      transform: translate3d(0, 0, 0) scale(0.85);
+    }
+    40% {
+      opacity: 1;
+      transform: translate3d(0, -3.5px, 0) scale(1);
+    }
+  }
+
+  @keyframes companion-float {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+    25% {
+      transform: translate3d(0, -3px, 0);
+    }
+    75% {
+      transform: translate3d(0, 3px, 0);
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    [data-companion-glow],
+    [data-companion-portrait],
+    [data-companion-quote] {
+      transition: translate var(--parallax-duration) var(--parallax-ease);
+    }
+    [data-companion-glow] {
+      translate: calc(var(--px) * -18px) calc(var(--py) * -13px);
+    }
+    [data-companion-portrait] {
+      translate: calc(var(--px) * 7px) calc(var(--py) * 5px);
+    }
+    [data-companion-quote] {
+      translate: calc(var(--px) * 14px) calc(var(--py) * 10px);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.motion) [data-companion-copy] > * {
+      transition:
+        opacity 0.65s var(--ease-smooth),
+        transform 0.65s var(--ease-smooth);
+    }
+    :global(html.motion) [data-companion-copy] > :nth-child(2) {
+      transition-delay: 70ms;
+    }
+    :global(html.motion) [data-companion-copy] > :nth-child(3) {
+      transition-delay: 140ms;
+    }
+    :global(html.motion) [data-companion-copy] > :nth-child(4) {
+      transition-delay: 210ms;
+    }
+    :global(html.motion)
+      [data-companion-assembly]:not([data-companion-ready='true'])
+      [data-companion-copy]
+      > * {
+      opacity: 0;
+      transform: translate3d(0, 20px, 0);
+    }
+
+    :global(html.motion) [data-companion-glow] {
+      transition:
+        opacity 0.9s var(--ease-smooth) 80ms,
+        transform 0.9s var(--ease-smooth) 80ms,
+        translate var(--parallax-duration) var(--parallax-ease);
+    }
+    :global(html.motion)
+      [data-companion-assembly]:not([data-companion-ready='true'])
+      [data-companion-glow] {
+      opacity: 0;
+      transform: scale(0.82);
+    }
+
+    :global(html.motion) [data-companion-portrait] {
+      transform-origin: 50% 88%;
+      transition:
+        opacity 0.85s var(--ease-smooth) 120ms,
+        transform 0.85s var(--ease-smooth) 120ms,
+        translate var(--parallax-duration) var(--parallax-ease);
+    }
+    :global(html.motion)
+      [data-companion-assembly]:not([data-companion-ready='true'])
+      [data-companion-portrait] {
+      opacity: 0;
+      transform: translate3d(18px, 34px, 0) scale(0.94);
+    }
+
+    :global(html.motion) [data-companion-quote] {
+      transform-origin: 24% 0%;
+      transition:
+        opacity 0.56s var(--ease-smooth) 300ms,
+        transform 0.6s cubic-bezier(0.34, 1.4, 0.64, 1) 300ms,
+        translate var(--parallax-duration) var(--parallax-ease);
+    }
+    :global(html.motion)
+      [data-companion-assembly]:not([data-companion-ready='true'])
+      [data-companion-quote] {
+      opacity: 0;
+      transform: translate3d(12px, 22px, 0) scale(0.9);
+    }
+
+    [data-companion-assembly][data-companion-ready='true']
+      .companion-character-portrait {
+      animation: companion-float 5.5s ease-in-out 0.95s infinite;
+    }
+
+    @media (max-width: 639px) {
+      :global(html.motion)
+        [data-companion-assembly]:not([data-companion-ready='true'])
+        [data-companion-portrait] {
+        transform: translate3d(6px, 26px, 0) scale(0.95);
+      }
+      :global(html.motion)
+        [data-companion-assembly]:not([data-companion-ready='true'])
+        [data-companion-quote] {
+        transform: translate3d(0, 18px, 0) scale(0.92);
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .companion-character-portrait,
+    .companion-dot {
+      animation: none;
+    }
   }
 </style>

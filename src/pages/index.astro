@@ -1,8 +1,10 @@
 ---
+import Companions from '../components/home/Companions.astro';
 import Faq from '../components/home/Faq.astro';
+import FeatureBento from '../components/home/FeatureBento.astro';
+import FinalCta from '../components/home/FinalCta.astro';
 import ForAuthors from '../components/home/ForAuthors.astro';
 import Hero from '../components/home/Hero.astro';
-import Companions from '../components/home/Companions.astro';
 import Host from '../components/home/Host.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
@@ -10,9 +12,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 <BaseLayout>
   <Hero />
   <Host />
+  <div class="section-divider" aria-hidden="true" />
   <Companions />
+  <div class="section-divider" aria-hidden="true" />
+  <FeatureBento />
+  <div class="section-divider" aria-hidden="true" />
   <ForAuthors />
+  <div class="section-divider" aria-hidden="true" />
   <Faq />
+  <FinalCta />
 </BaseLayout>
 <script>
   import '../scripts/home';
