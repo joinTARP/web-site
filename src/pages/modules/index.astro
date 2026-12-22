@@ -18,165 +18,270 @@ const modules = catalogSchema.parse(catalog).map((entry) => ({
     entry.metadata.cover,
   ),
 }));
+
+const systems = Array.from(
+  new Set(
+    modules
+      .map((entry) => entry.metadata.system)
+      .filter((system): system is string => Boolean(system)),
+  ),
+);
 ---
 
 <BaseLayout title="模组库" description="浏览 TARP 模组，寻找你的下一场冒险。">
   <div class="shell pt-32 pb-20 sm:pt-36 sm:pb-28">
-    <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">模组库</h1>
+    <header class="flex flex-col justify-between gap-6 border-b border-line pb-8 sm:flex-row sm:items-end">
+      <div class="max-w-2xl">
+        <p class="text-sm font-medium tracking-[0.12em] text-accent">
+          社区模组
+        </p>
+        <h1 class="mt-3 font-display text-[clamp(1.75rem,3vw,2.5rem)] leading-[1.25] font-semibold tracking-tight">
+          模组库
+        </h1>
+        <p class="mt-3 text-sm leading-7 text-muted sm:text-[15px]">
+          浏览开源社区精选跑团模组，点击即可唤起 TARP
+          桌面端下载导入，快速开启下一场冒险。
+        </p>
+      </div>
+      <a
+        href="/docs/modules/publishing/"
+        class="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 self-start rounded-lg border border-line bg-surface-raised/60 px-4 text-sm font-medium text-foreground transition-colors hover:border-accent/50 hover:bg-surface-active/60 sm:self-auto"
+      >
+        <span>提交你的模组</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    </header>
 
-    <ul class="mt-8 grid grid-cols-1 items-start gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+    {systems.length > 1 ? (
+      <div
+        class="mt-6 flex flex-wrap items-center justify-between gap-4"
+        role="region"
+        aria-label="按规则体系筛选"
+      >
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            data-module-filter=""
+            aria-pressed="true"
+            class="cursor-pointer rounded-full border border-line bg-surface px-3.5 py-1.5 text-xs font-medium text-muted transition-colors hover:border-accent/45 hover:text-foreground aria-pressed:border-accent/45 aria-pressed:bg-accent/12 aria-pressed:text-accent"
+          >
+            全部
+          </button>
+          {systems.map((system) => (
+            <button
+              type="button"
+              data-module-filter={system}
+              aria-pressed="false"
+              class="cursor-pointer rounded-full border border-line bg-surface px-3.5 py-1.5 text-xs font-medium text-muted transition-colors hover:border-accent/45 hover:text-foreground aria-pressed:border-accent/45 aria-pressed:bg-accent/12 aria-pressed:text-accent"
+            >
+              {system}
+            </button>
+          ))}
+        </div>
+        <p class="text-xs text-subtle">
+          共
+          <span
+            data-module-count
+            class="mx-1 font-mono font-medium text-foreground tabular-nums"
+          >
+            {modules.length}
+          </span>
+          个模组
+        </p>
+      </div>
+    ) : (
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line/80 bg-surface/75 px-4 py-3 text-xs text-muted">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="size-1.5 rounded-full bg-accent" aria-hidden="true" />
+          <span>
+            已收录
+            <span class="mx-1 font-mono font-medium text-foreground tabular-nums">
+              {modules.length}
+            </span>
+            个开源模组
+          </span>
+          {systems[0] && (
+            <span class="rounded-md border border-line bg-canvas/70 px-2 py-0.5 text-[11px] text-subtle light:bg-surface-raised">
+              {systems[0]}
+            </span>
+          )}
+        </div>
+        <span class="text-subtle">Git 仓库直连 · 下载后本地运行</span>
+      </div>
+    )}
+
+    <ul class="mt-8 grid grid-cols-1 items-start gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {modules.map(
         ({ repositoryUrl, revision, metadata, coverUrl, owner, importUrl }) => (
-          <li>
-            <article class="group min-w-0">
-              <div class="relative">
-                <a
-                  href={`${repositoryUrl}/tree/${revision}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`查看《${metadata.name}》的模组仓库（新标签页）`}
-                  class="relative isolate grid aspect-video place-items-center overflow-hidden rounded-xl bg-surface-raised ring-1 ring-foreground/10"
+          <li data-module-card data-module-system={metadata.system ?? ''}>
+            <article class="surface-card group flex min-w-0 flex-col overflow-hidden rounded-2xl transition-colors duration-300 hover:border-accent/40">
+              <a
+                href={`${repositoryUrl}/tree/${revision}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`查看《${metadata.name}》的模组仓库（新标签页）`}
+                class="relative isolate grid aspect-video place-items-center overflow-hidden border-b border-line/70 bg-surface-raised"
+              >
+                <span
+                  class="px-7 text-center text-3xl font-medium text-muted"
+                  aria-hidden="true"
                 >
-                  <span
-                    class="px-7 text-center text-3xl font-medium text-muted"
-                    aria-hidden="true"
-                  >
-                    {metadata.name}
-                  </span>
-                  {coverUrl && (
-                    <img
-                      src={coverUrl}
-                      alt={`${metadata.name}封面`}
-                      width="640"
-                      height="360"
-                      loading="lazy"
-                      decoding="async"
-                      referrerpolicy="no-referrer"
-                      data-module-cover
-                      class="absolute inset-0 size-full object-cover transition-transform duration-700 ease-expo group-hover:scale-[1.025] group-focus-within:scale-[1.025] motion-reduce:transition-none"
-                    />
-                  )}
-                  {metadata.system && (
-                    <span class="absolute top-2.5 left-2.5 z-10 max-w-[calc(100%-4.5rem)] rounded bg-black/45 px-2 py-1 text-[11px] leading-4 text-white/90 backdrop-blur-sm">
-                      {metadata.system}
-                    </span>
-                  )}
-                </a>
-                <details
-                  class="pointer-events-none absolute top-2 right-2 z-20 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 open:pointer-events-auto open:opacity-100 motion-reduce:transition-none [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100"
-                  data-module-menu
-                >
-                  <summary
-                    aria-label={`《${metadata.name}》的更多操作`}
-                    class="flex size-8 cursor-pointer list-none items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm transition-colors hover:bg-black/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white [&::-webkit-details-marker]:hidden"
-                  >
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                      aria-hidden="true"
-                    >
-                      <circle cx="12" cy="5" r="1.75" />
-                      <circle cx="12" cy="12" r="1.75" />
-                      <circle cx="12" cy="19" r="1.75" />
-                    </svg>
-                  </summary>
-                  <div class="absolute top-10 right-0 w-36 rounded-xl border border-line bg-surface-raised p-1 shadow-lg">
-                    <a
-                      href={importUrl}
-                      data-module-import
-                      class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-surface focus-visible:outline-2"
-                    >
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.5"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4" />
-                      </svg>
-                      一键导入
-                    </a>
-                  </div>
-                </details>
-              </div>
-              <div class="mt-3 flex items-center gap-2.5">
-                <a
-                  href={`https://github.com/${owner}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`查看 ${owner} 的 GitHub 主页（新标签页）`}
-                  class="size-8 shrink-0 overflow-hidden rounded-full bg-surface-raised"
-                >
+                  {metadata.name}
+                </span>
+                {coverUrl && (
                   <img
-                    src={`https://github.com/${owner}.png?size=80`}
-                    alt=""
-                    width="32"
-                    height="32"
+                    src={coverUrl}
+                    alt={`${metadata.name}封面`}
+                    width="640"
+                    height="360"
                     loading="lazy"
                     decoding="async"
                     referrerpolicy="no-referrer"
-                    data-module-avatar
-                    class="size-full object-cover"
+                    data-module-cover
+                    class="absolute inset-0 size-full object-cover transition-transform duration-700 ease-expo group-hover:scale-[1.03] group-focus-within:scale-[1.03] motion-reduce:transition-none"
                   />
-                </a>
-                <div class="min-w-0">
-                  <h2 class="text-sm leading-5 font-medium">
-                    <a
-                      href={`${repositoryUrl}/tree/${revision}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="transition-colors hover:text-link"
-                    >
-                      {metadata.name}
-                    </a>
-                  </h2>
-                  {metadata.author && (
-                    <p class="mt-0.5 text-xs leading-4 text-subtle">
-                      {metadata.author}
-                    </p>
-                  )}
-                </div>
-              </div>
-              <div
-                data-module-import-help
-                hidden
-                role="status"
-                class="mt-3 rounded-xl border border-line p-3 text-xs leading-5 text-subtle"
-              >
-                <p>
-                  未打开应用？请允许浏览器唤起
-                  TARP，并先启动一次已安装的正式版。macOS
-                  请将应用放入“应用程序”文件夹。
-                </p>
-                <p class="mt-2">
-                  Linux 请复制仓库地址，在桌面端手动导入。应用需要系统 Git。
-                </p>
-                <div class="mt-2 flex flex-wrap gap-3">
-                  <a href="/#downloads" class="text-link underline">
-                    下载 TARP
-                  </a>
-                  <button
-                    type="button"
-                    data-copy-repository={repositoryUrl + '.git'}
-                    class="text-link underline"
-                  >
-                    复制仓库地址
-                  </button>
+                )}
+                {metadata.system && (
+                  <span class="absolute top-3 left-3 z-10 max-w-[calc(100%-1.5rem)] truncate rounded-md border border-white/15 bg-black/55 px-2.5 py-1 text-[11px] leading-4 font-medium text-white/95 backdrop-blur-sm">
+                    {metadata.system}
+                  </span>
+                )}
+              </a>
+
+              <div class="flex flex-1 flex-col p-5">
+                <div class="flex items-center gap-3">
                   <a
-                    href="/docs/getting-started/first-adventure/#从官网下载导入"
-                    class="text-link underline"
+                    href={`https://github.com/${owner}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`查看 ${owner} 的 GitHub 主页（新标签页）`}
+                    class="size-9 shrink-0 overflow-hidden rounded-full bg-surface-raised ring-1 ring-line"
                   >
-                    查看导入说明
+                    <img
+                      src={`https://github.com/${owner}.png?size=80`}
+                      alt=""
+                      width="36"
+                      height="36"
+                      loading="lazy"
+                      decoding="async"
+                      referrerpolicy="no-referrer"
+                      data-module-avatar
+                      class="size-full object-cover"
+                    />
+                  </a>
+                  <div class="min-w-0 flex-1">
+                    <h2 class="truncate text-base leading-6 font-semibold tracking-tight text-foreground">
+                      <a
+                        href={`${repositoryUrl}/tree/${revision}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="transition-colors hover:text-link"
+                      >
+                        {metadata.name}
+                      </a>
+                    </h2>
+                    <div class="mt-0.5 flex items-center gap-2 text-xs leading-4 text-subtle">
+                      {metadata.author && (
+                        <span class="truncate">{metadata.author}</span>
+                      )}
+                      {metadata.version && (
+                        <span class="shrink-0 font-mono text-[11px] tabular-nums">
+                          v{metadata.version}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <p class="mt-3.5 line-clamp-2 text-sm leading-6 text-muted">
+                  {metadata.description}
+                </p>
+
+                {metadata.tags.length > 0 && (
+                  <ul
+                    class="mt-3.5 flex flex-wrap gap-1.5"
+                    aria-label="模组标签"
+                  >
+                    {metadata.tags.map((tag) => (
+                      <li class="rounded-md border border-line/80 bg-canvas/70 px-2 py-0.5 text-[11px] leading-4 text-subtle light:bg-surface-raised/80">
+                        {tag}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                <div class="mt-5 flex items-center gap-2.5 border-t border-line/80 pt-4">
+                  <a
+                    href={importUrl}
+                    data-module-import
+                    class="inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-lg bg-foreground px-3.5 text-xs font-medium text-canvas transition-colors hover:bg-foreground/85"
+                  >
+                    <svg
+                      class="size-3.5 shrink-0"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4" />
+                    </svg>
+                    <span>一键导入</span>
+                  </a>
+                  <a
+                    href={`${repositoryUrl}/tree/${revision}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`查看《${metadata.name}》源码（新标签页）`}
+                    class="inline-flex h-9 shrink-0 items-center justify-center gap-1 rounded-lg border border-line bg-surface-raised/60 px-3 text-xs font-medium text-foreground transition-colors hover:border-accent/50 hover:bg-surface-active/60"
+                  >
+                    <span>查看源码</span>
+                    <span aria-hidden="true">↗</span>
                   </a>
                 </div>
-                <p data-module-copy-result></p>
+
+                <div
+                  data-module-import-help
+                  hidden
+                  role="status"
+                  class="mt-3.5 rounded-xl border border-line/80 bg-canvas/70 p-3.5 text-xs leading-5 text-subtle light:bg-surface-raised/70"
+                >
+                  <p>
+                    未打开应用？请允许浏览器唤起
+                    TARP，并先启动一次已安装的正式版。macOS
+                    请将应用放入“应用程序”文件夹。
+                  </p>
+                  <p class="mt-2">
+                    Linux 请复制仓库地址，在桌面端手动导入。应用需要系统 Git。
+                  </p>
+                  <div class="mt-2.5 flex flex-wrap gap-3">
+                    <a
+                      href="/#downloads"
+                      class="text-link underline underline-offset-4"
+                    >
+                      下载 TARP
+                    </a>
+                    <button
+                      type="button"
+                      data-copy-repository={repositoryUrl + '.git'}
+                      class="cursor-pointer text-link underline underline-offset-4"
+                    >
+                      复制仓库地址
+                    </button>
+                    <a
+                      href="/docs/getting-started/first-adventure/#从官网下载导入"
+                      class="text-link underline underline-offset-4"
+                    >
+                      查看导入说明
+                    </a>
+                  </div>
+                  <p
+                    data-module-copy-result
+                    class="mt-2 text-accent empty:hidden"
+                  ></p>
+                </div>
               </div>
             </article>
           </li>

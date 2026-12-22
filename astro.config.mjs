@@ -1,4 +1,3 @@
-import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 import { satteri } from '@astrojs/markdown-satteri';
 import tailwindcss from '@tailwindcss/vite';
@@ -18,7 +17,6 @@ export default defineConfig({
   },
   integrations: [
     astroExpressiveCode(),
-    react(),
     sitemap({
       filter: (page) => !page.includes('/404'),
     }),

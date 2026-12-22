@@ -1,6 +1,7 @@
 ---
 import ThemeControl from './ThemeControl.astro';
 import SourceLink from './SourceLink.astro';
+import DocSearch from './docs/DocSearch.astro';
 import Logo from './ui/Logo.astro';
 import { site } from '../data/site';
 
@@ -19,8 +20,8 @@ const path = Astro.url.pathname;
     >
       <Logo class="w-18" />
     </a>
-    <span class="h-5 w-px bg-line" aria-hidden="true"></span>
-    <nav class="flex items-center gap-3" aria-label="文档导航">
+    <span class="h-5 w-px shrink-0 bg-line" aria-hidden="true"></span>
+    <nav class="flex shrink-0 items-center gap-3" aria-label="文档导航">
       <a
         href="/docs/"
         aria-current={path.startsWith('/docs/') ? 'page' : undefined}
@@ -32,10 +33,11 @@ const path = Astro.url.pathname;
         {site.version}
       </span>
     </nav>
-    <div class="ml-auto flex items-center gap-3 sm:gap-5">
+    <div class="ml-auto flex min-w-0 items-center gap-1.5 sm:gap-4 md:gap-5">
+      <DocSearch />
       <a
         href="/"
-        class="hidden text-xs text-subtle transition-colors hover:text-foreground sm:block"
+        class="hidden shrink-0 text-xs text-subtle transition-colors hover:text-foreground sm:block"
       >
         返回官网 ↗
       </a>
@@ -44,5 +46,14 @@ const path = Astro.url.pathname;
         <SourceLink />
       </div>
     </div>
+  </div>
+  <div
+    class="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] overflow-hidden"
+    aria-hidden="true"
+  >
+    <div
+      class="h-full w-full origin-left scale-x-0 bg-linear-to-r from-accent/70 via-accent to-accent-warm/80 transition-transform duration-75 ease-out"
+      data-reading-progress
+    ></div>
   </div>
 </header>

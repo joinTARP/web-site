@@ -19,7 +19,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 800;
-  src: url(https://cdn.jsdmirror.com/npm/@fontsource-variable/jetbrains-mono@5.3.0/files/jetbrains-mono-latin-wght-normal.woff2)
+  src: url('/fonts/jetbrains-mono-latin-wght-normal.woff2')
     format('woff2-variations');
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
@@ -27,38 +27,23 @@
     U+2215, U+FEFF, U+FFFD;
 }
 
-/* 桌面端 React 预览使用的 shadcn 令牌；色值仅由预览容器提供。 */
-@theme inline {
-  --color-background: var(--background);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-destructive: var(--destructive);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-}
-
-/* 中性灰底色搭配低饱和蓝色；明暗主题分别调整亮度。 */
+/* 中性暗夜底色搭配清亮冷蓝与克制暖金点缀；明暗主题分别调整层次。 */
 @theme {
-  --color-shadow: #0009;
-  --color-canvas: #171717;
-  --color-surface: #1e1e1e;
-  --color-surface-raised: #222222;
-  --color-surface-active: #333333;
-  --color-foreground: #ededed;
-  --color-muted: #a0a0a0;
-  --color-subtle: #a0a0a0;
-  --color-ambient: #a0a0a0;
-  --color-accent: #8b9fba;
-  --color-link: #8b9fba;
-  --color-success: #9fb4a7;
-  --color-danger: #ef8c8c;
-  --color-line: #303030;
+  --color-shadow: #000b;
+  --color-canvas: #111317;
+  --color-surface: #171a20;
+  --color-surface-raised: #1e222b;
+  --color-surface-active: #282e3a;
+  --color-foreground: #f1f3f7;
+  --color-muted: #9ca5b4;
+  --color-subtle: #7c8696;
+  --color-ambient: #7ea8d8;
+  --color-accent: #7ea8d8;
+  --color-accent-warm: #d9a45b;
+  --color-link: #8bb4e3;
+  --color-success: #6ec49c;
+  --color-danger: #f08383;
+  --color-line: #272c36;
 
   --font-sans:
     -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
@@ -72,16 +57,32 @@
   --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 
   --shadow-panel:
-    0 18px 40px -24px var(--color-shadow), 0 2px 6px -4px var(--color-shadow);
-  --shadow-tile: 0 4px 14px -10px var(--color-shadow);
-  --shadow-tile-hover: 0 14px 28px -16px var(--color-shadow);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
+    0 20px 44px -24px var(--color-shadow), 0 2px 8px -4px var(--color-shadow);
+  --shadow-tile:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.04),
+    0 4px 16px -10px var(--color-shadow);
+  --shadow-tile-hover:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+    0 16px 32px -16px var(--color-shadow);
   --shadow-host-core:
     0 0 0 7px var(--color-canvas), 0 0 0 8px var(--color-line),
-    0 10px 24px -12px var(--color-shadow);
+    0 12px 28px -12px var(--color-shadow);
 
   @keyframes blink {
     50% {
       opacity: 0;
+    }
+  }
+
+  @keyframes hero-enter {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
     }
   }
 }
@@ -94,12 +95,13 @@
 @layer base {
   .site-footer {
     color-scheme: dark;
-    --color-shadow: #0009;
-    --color-canvas: #151c24;
-    --color-foreground: #e6edf4;
-    --color-muted: #a2afbd;
-    --color-subtle: #92a1b2;
-    --color-accent: #9bb4ce;
+    --color-shadow: #000b;
+    --color-canvas: #0c0e12;
+    --color-line: #222731;
+    --color-foreground: #f1f3f7;
+    --color-muted: #9ca5b4;
+    --color-subtle: #7c8696;
+    --color-accent: #7ea8d8;
   }
   :root {
     color-scheme: dark;
@@ -114,27 +116,33 @@
     /* 白底、深灰文字与淡蓝点缀；展示区光晕独立于页面底色。 */
     @variant light {
       color-scheme: light;
-      --color-shadow: #20283014;
-      --color-canvas: #ffffff;
+      --color-shadow: #18223014;
+      --color-canvas: #fafbfc;
       --color-surface: #ffffff;
-      --color-surface-raised: #f7f8fa;
-      --color-surface-active: #eef5fc;
-      --color-foreground: #202124;
-      --color-muted: #60656b;
-      --color-subtle: #767d85;
-      --color-ambient: #8a929b;
-      --color-accent: #527ca4;
-      --color-link: #527ca4;
-      --color-success: #35715e;
+      --color-surface-raised: #f3f5f8;
+      --color-surface-active: #eaf2fb;
+      --color-foreground: #181c22;
+      --color-muted: #565f6b;
+      --color-subtle: #6e7784;
+      --color-ambient: #6a92bc;
+      --color-accent: #3d6fa3;
+      --color-accent-warm: #b57b2a;
+      --color-link: #3d6fa3;
+      --color-success: #2a7259;
       --color-danger: #c42b2b;
-      --color-line: #e5e9ee;
-      --hero-aurora-opacity: 0;
-      --hero-spotlight-color: #737373;
-      --hero-spotlight-opacity: 0;
+      --color-line: #e2e7ef;
+      --hero-aurora-opacity: 0.35;
+      --hero-spotlight-color: #6a92bc;
+      --hero-spotlight-opacity: 0.08;
       --shadow-panel:
-        0 2px 4px -2px var(--color-shadow),
-        0 12px 28px -20px var(--color-shadow);
-      --hero-title-accent: #7094b8;
+        0 1px 2px 0 rgba(24, 34, 48, 0.04),
+        0 12px 28px -18px var(--color-shadow);
+      --shadow-tile:
+        0 1px 2px 0 rgba(24, 34, 48, 0.04), 0 4px 12px -8px var(--color-shadow);
+      --shadow-tile-hover:
+        0 2px 4px 0 rgba(24, 34, 48, 0.05),
+        0 14px 28px -14px var(--color-shadow);
+      --hero-title-accent: #3d6fa3;
     }
   }
   @media (max-height: 800px) {
@@ -161,13 +169,54 @@
   }
 }
 
-/* 只在允许动效且脚本可用时预先隐藏，脚本未就绪会由 BaseLayout 移除 motion。 */
-html.motion :is([data-reveal], [data-intro]) {
-  opacity: 0;
-  transform: translateY(18px);
+/* 首屏入场使用纯 CSS 动画，不阻塞 LCP 与首帧绘制。 */
+[data-intro] {
+  animation: hero-enter 0.65s var(--ease-expo) both;
+  animation-delay: calc(var(--intro-order, 0) * 70ms);
 }
-html.motion [data-split] {
-  visibility: hidden;
+
+/* 滚动显现由原生 IntersectionObserver 驱动，无需等待外部动画库。 */
+html.motion [data-reveal] {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.55s var(--ease-expo),
+    transform 0.55s var(--ease-expo);
+}
+html.motion [data-reveal='visible'] {
+  opacity: 1;
+  transform: none;
+}
+
+/* 现代卡片微光表面：暗色顶部 1px 内高光，亮色柔和阴影。 */
+.surface-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  box-shadow: var(--shadow-panel);
+}
+
+/* 首页大区块之间渐隐光束分隔线。 */
+.section-divider {
+  @apply shell h-px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--color-accent) 26%, var(--color-line)) 50%,
+    transparent
+  );
+}
+
+/* 极轻量 SVG 微噪点层，消除大面积渐变色带并赋予细腻暗面质感。 */
+.grain-overlay {
+  pointer-events: none;
+  opacity: 0.028;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+:root[data-theme='light'] .grain-overlay {
+  opacity: 0.015;
 }
 
 @media (prefers-reduced-motion: reduce) {

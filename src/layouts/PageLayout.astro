@@ -108,7 +108,7 @@ const jsonLd =
     <ClientRouter fallback="swap" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#171717" />
+    <meta name="theme-color" content="#111317" />
     <meta name="generator" content={Astro.generator} />
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="icon" href="/favicon-16.png" type="image/png" sizes="16x16" />
@@ -150,7 +150,7 @@ const jsonLd =
         root.classList.toggle('dark', theme === 'dark');
         document
           .querySelector('meta[name="theme-color"]')
-          ?.setAttribute('content', theme === 'dark' ? '#171717' : '#ffffff');
+          ?.setAttribute('content', theme === 'dark' ? '#111317' : '#fafbfc');
       })();
     </script>
     {animate && <script is:inline>

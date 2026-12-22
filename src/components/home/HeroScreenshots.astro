@@ -1,66 +1,94 @@
 ---
-import { Image } from 'astro:assets';
+import { Picture } from 'astro:assets';
 import darkScreenshot from '../../assets/screenshots/adventure-desktop-dark.png';
 import lightScreenshot from '../../assets/screenshots/adventure-desktop-light.png';
 
-const imageProps = {
-  format: 'webp' as const,
-  quality: 70,
-  widths: [640, 960, 1280, 1600, 1920],
+const pictureProps = {
+  formats: ['avif', 'webp'] as ('avif' | 'webp')[],
+  fallbackFormat: 'webp' as const,
+  quality: 72,
+  widths: [640, 960, 1280, 1600],
   sizes: '(min-width: 1288px) 1240px, calc(100vw - 48px)',
-  width: 1600,
   alt: 'TARP 实机界面：左侧冒险小队，中间古墓场景与主持对话，右侧角色属性和行装。',
   class: 'block h-auto w-full',
+  pictureAttributes: { class: 'block' },
   loading: 'eager' as const,
   decoding: 'async' as const,
   fetchpriority: 'high' as const,
 };
 ---
 
-<figure
-  class="mx-auto w-full origin-top motion-safe:[html.motion_&]:invisible motion-safe:[html.motion_&]:[transform:perspective(1400px)_translateY(20px)_rotateX(10deg)_scale(0.97)] md:motion-safe:[html.motion_&]:[transform:perspective(1400px)_translateY(48px)_rotateX(18deg)_scale(0.92)]"
-  data-hero-screenshot
->
-  {[
-    { theme: 'dark', src: darkScreenshot },
-    { theme: 'light', src: lightScreenshot },
-  ].map(({ theme, src }) => (
-    <template data-screenshot-theme={theme}>
-      <Image src={src} {...imageProps} />
+<div class="relative mx-auto w-full" data-intro style="--intro-order: 4">
+  <div
+    class="hero-screenshot-glow pointer-events-none absolute inset-x-[10%] top-[6%] -bottom-6"
+    aria-hidden="true"
+  ></div>
+  <figure class="relative z-10 mx-auto w-full" data-hero-screenshot>
+    <div data-screenshot-slot>
+      <Picture src={darkScreenshot} {...pictureProps} />
+    </div>
+    <template data-screenshot-theme="light">
+      <Picture src={lightScreenshot} {...pictureProps} />
     </template>
-  ))}
-  <noscript>
-    <Image src={darkScreenshot} {...imageProps} />
-  </noscript>
-  <script is:inline>
-    (() => {
-      const figure = document.currentScript.closest('[data-hero-screenshot]');
-      const root = document.documentElement;
-      let currentTheme;
-      function updateScreenshot() {
-        const theme = root.dataset.theme === 'light' ? 'light' : 'dark';
-        if (theme === currentTheme) return;
-        // 模板中的图片不会下载，只有当前主题的图片会挂载到页面。
-        const template = figure.querySelector(
-          `template[data-screenshot-theme="${theme}"]`,
+    <script is:inline>
+      (() => {
+        const figure = document.currentScript?.closest(
+          '[data-hero-screenshot]',
         );
-        const image = template.content.firstElementChild.cloneNode(true);
-        const current = figure.querySelector('img');
-        if (current) current.replaceWith(image);
-        else figure.append(image);
-        currentTheme = theme;
-      }
-      updateScreenshot();
-      const observer = new MutationObserver(updateScreenshot);
-      observer.observe(root, {
-        attributes: true,
-        attributeFilter: ['data-theme'],
-      });
-      document.addEventListener(
-        'astro:before-swap',
-        () => observer.disconnect(),
-        { once: true },
-      );
-    })();
-  </script>
-</figure>
+        if (!figure) return;
+        const slot = figure.querySelector('[data-screenshot-slot]');
+        const lightTemplate = figure.querySelector(
+          'template[data-screenshot-theme="light"]',
+        );
+        if (!slot || !lightTemplate) return;
+
+        const root = document.documentElement;
+        const darkNode = slot.firstElementChild;
+        let lightNode = null;
+        let currentTheme = 'dark';
+
+        function updateScreenshot() {
+          const theme = root.dataset.theme === 'light' ? 'light' : 'dark';
+          if (theme === currentTheme) return;
+
+          if (theme === 'light') {
+            if (!lightNode) {
+              lightNode =
+                lightTemplate.content.firstElementChild.cloneNode(true);
+            }
+            slot.firstElementChild?.replaceWith(lightNode);
+          } else if (darkNode) {
+            slot.firstElementChild?.replaceWith(darkNode);
+          }
+          currentTheme = theme;
+        }
+
+        updateScreenshot();
+        const observer = new MutationObserver(updateScreenshot);
+        observer.observe(root, {
+          attributes: true,
+          attributeFilter: ['data-theme'],
+        });
+        document.addEventListener(
+          'astro:before-swap',
+          () => observer.disconnect(),
+          { once: true },
+        );
+      })();
+    </script>
+  </figure>
+</div>
+
+<style>
+  .hero-screenshot-glow {
+    background: radial-gradient(
+      ellipse 72% 60% at 50% 48%,
+      color-mix(in srgb, var(--color-accent) 18%, transparent) 0%,
+      color-mix(in srgb, var(--color-ambient) 8%, transparent) 46%,
+      transparent 76%
+    );
+  }
+  :global(:root[data-theme='light']) .hero-screenshot-glow {
+    opacity: 0.35;
+  }
+</style>

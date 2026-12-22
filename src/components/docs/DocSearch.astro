@@ -1,0 +1,783 @@
+<div class="shrink-0" data-doc-search>
+  <button
+    type="button"
+    data-doc-search-open
+    aria-label="搜索文档"
+    aria-haspopup="dialog"
+    aria-keyshortcuts="Meta+K Control+K"
+    title="搜索文档 (⌘K)"
+    class="group flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-foreground/8 hover:text-foreground sm:h-9 sm:w-52 sm:justify-between sm:gap-2.5 sm:border sm:border-line sm:bg-canvas/70 sm:px-3 sm:hover:border-accent/45 sm:hover:bg-surface-raised md:w-60"
+  >
+    <span class="flex min-w-0 items-center gap-2">
+      <svg
+        class="size-4.5 shrink-0 text-muted transition-colors group-hover:text-foreground sm:size-4 sm:text-subtle"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="9" cy="9" r="5.75" />
+        <path d="m13.5 13.5 3.25 3.25" />
+      </svg>
+      <span class="hidden truncate text-[13px] text-subtle transition-colors group-hover:text-muted sm:inline">
+        搜索文档…
+      </span>
+    </span>
+    <kbd
+      data-doc-search-shortcut
+      class="hidden shrink-0 items-center rounded-md border border-line bg-surface px-1.5 py-0.5 font-mono text-[11px] leading-none text-subtle sm:inline-flex"
+    >
+      ⌘K
+    </kbd>
+  </button>
+
+  <dialog
+    data-doc-search-dialog
+    aria-label="搜索文档"
+    class="surface-card fixed inset-x-0 top-[min(12vh,5.5rem)] mx-auto my-0 max-h-[min(78vh,560px)] w-[min(640px,calc(100%-2rem))] max-w-none overflow-hidden rounded-2xl p-0 text-foreground backdrop:bg-black/60 backdrop:backdrop-blur-xs open:flex open:flex-col"
+  >
+    <div data-doc-search-panel class="flex min-h-0 flex-1 flex-col">
+      <div class="flex shrink-0 items-center gap-3 border-b border-line px-4 py-3.5">
+        <svg
+          class="size-4.5 shrink-0 text-subtle"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="9" cy="9" r="5.75" />
+          <path d="m13.5 13.5 3.25 3.25" />
+        </svg>
+        <input
+          type="search"
+          data-doc-search-input
+          placeholder="搜索文档标题、小节或关键词…"
+          autocomplete="off"
+          spellcheck="false"
+          role="combobox"
+          aria-label="搜索文档"
+          aria-expanded="true"
+          aria-autocomplete="list"
+          aria-controls="doc-search-results"
+          class="min-w-0 flex-1 bg-transparent text-[15px] text-foreground placeholder:text-subtle focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+        />
+        <button
+          type="button"
+          data-doc-search-clear
+          hidden
+          aria-label="清空搜索"
+          class="grid size-6 shrink-0 cursor-pointer place-items-center rounded-md text-subtle transition-colors hover:bg-surface-active hover:text-foreground"
+        >
+          <svg
+            class="size-3.5"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="m4 4 8 8M12 4l-8 8" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          data-doc-search-close
+          aria-label="关闭搜索"
+          class="shrink-0 cursor-pointer rounded-md border border-line bg-canvas px-1.5 py-1 font-mono text-[10px] leading-none text-subtle transition-colors hover:border-accent/40 hover:text-foreground"
+        >
+          ESC
+        </button>
+      </div>
+
+      <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2 [scrollbar-width:thin] [scrollbar-color:var(--color-line)_transparent]">
+        <p
+          data-doc-search-status
+          aria-live="polite"
+          class="px-2.5 pt-1 pb-2 text-[11px] font-medium tracking-wide text-subtle"
+        ></p>
+        <div
+          id="doc-search-results"
+          role="listbox"
+          aria-label="搜索结果"
+          data-doc-search-results
+          class="space-y-1"
+        ></div>
+      </div>
+
+      <div class="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-t border-line bg-canvas/70 px-4 py-2.5 text-[11px] text-subtle">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center gap-1">
+            <kbd class="rounded border border-line bg-surface px-1 py-0.5 font-mono text-[10px] leading-none text-muted">
+              ↑
+            </kbd>
+            <kbd class="rounded border border-line bg-surface px-1 py-0.5 font-mono text-[10px] leading-none text-muted">
+              ↓
+            </kbd>
+            <span>选择</span>
+          </span>
+          <span aria-hidden="true">·</span>
+          <span class="inline-flex items-center gap-1">
+            <kbd class="rounded border border-line bg-surface px-1 py-0.5 font-mono text-[10px] leading-none text-muted">
+              ↵
+            </kbd>
+            <span>打开</span>
+          </span>
+          <span aria-hidden="true">·</span>
+          <span class="inline-flex items-center gap-1">
+            <kbd class="rounded border border-line bg-surface px-1 py-0.5 font-mono text-[10px] leading-none text-muted">
+              Esc
+            </kbd>
+            <span>关闭</span>
+          </span>
+        </div>
+        <span class="hidden text-[11px] text-subtle sm:inline">TARP 文档</span>
+      </div>
+    </div>
+  </dialog>
+</div>
+
+<script>
+  interface SearchHeading {
+    text: string;
+    slug: string;
+  }
+
+  interface SearchDoc {
+    title: string;
+    description: string;
+    section: string;
+    href: string;
+    headings: SearchHeading[];
+    excerpt: string;
+  }
+
+  interface SearchResultItem {
+    kind: 'doc' | 'heading';
+    href: string;
+    title: string;
+    badge: string;
+    snippet: string;
+    score: number;
+  }
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const MAX_RESULTS = 16;
+  const RECOMMENDED_HREFS = [
+    '/docs/getting-started/introduction/',
+    '/docs/getting-started/first-adventure/',
+    '/docs/getting-started/models/',
+    '/docs/play/ai-host/',
+    '/docs/modules/structure/',
+    '/docs/reference/faq/',
+  ];
+
+  let indexCache: SearchDoc[] | null = null;
+  let indexPromise: Promise<SearchDoc[]> | null = null;
+  let controller: AbortController | undefined;
+
+  function loadIndex(): Promise<SearchDoc[]> {
+    if (indexCache) return Promise.resolve(indexCache);
+    if (!indexPromise) {
+      indexPromise = fetch('/search-index.json')
+        .then((response) => {
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          return response.json() as Promise<SearchDoc[]>;
+        })
+        .then((data) => {
+          indexCache = data;
+          return data;
+        })
+        .catch((error) => {
+          indexPromise = null;
+          throw error;
+        });
+    }
+    return indexPromise;
+  }
+
+  function escapeRegExp(value: string): string {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  function createHighlightedFragment(
+    text: string,
+    terms: string[],
+  ): DocumentFragment {
+    const fragment = document.createDocumentFragment();
+    if (!text) return fragment;
+    const uniqueTerms = Array.from(
+      new Set(terms.filter((term) => term.length > 0)),
+    ).sort((a, b) => b.length - a.length);
+    if (uniqueTerms.length === 0) {
+      fragment.append(document.createTextNode(text));
+      return fragment;
+    }
+
+    const pattern = new RegExp(
+      uniqueTerms.map((term) => escapeRegExp(term)).join('|'),
+      'gi',
+    );
+    let lastIndex = 0;
+    for (const match of text.matchAll(pattern)) {
+      const start = match.index ?? 0;
+      if (start > lastIndex) {
+        fragment.append(document.createTextNode(text.slice(lastIndex, start)));
+      }
+      const mark = document.createElement('mark');
+      mark.className = 'rounded bg-accent/20 px-0.5 text-foreground';
+      mark.textContent = match[0];
+      fragment.append(mark);
+      lastIndex = start + match[0].length;
+    }
+    if (lastIndex < text.length) {
+      fragment.append(document.createTextNode(text.slice(lastIndex)));
+    }
+    return fragment;
+  }
+
+  function sliceSnippet(text: string, terms: string[], maxLen = 100): string {
+    if (text.length <= maxLen) return text;
+    const lower = text.toLowerCase();
+    let hitIndex = -1;
+    for (const term of terms) {
+      const idx = lower.indexOf(term);
+      if (idx !== -1 && (hitIndex === -1 || idx < hitIndex)) {
+        hitIndex = idx;
+      }
+    }
+    if (hitIndex === -1 || hitIndex < Math.floor(maxLen * 0.45)) {
+      return `${text.slice(0, maxLen).trimEnd()}…`;
+    }
+    const start = Math.max(0, hitIndex - Math.floor(maxLen * 0.3));
+    const end = Math.min(text.length, start + maxLen);
+    const prefix = start > 0 ? '…' : '';
+    const suffix = end < text.length ? '…' : '';
+    return `${prefix}${text.slice(start, end).trim()}${suffix}`;
+  }
+
+  function createIconSvg(kind: 'doc' | 'heading'): SVGSVGElement {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 16 16');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.4');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('class', 'size-3.5');
+
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute(
+      'd',
+      kind === 'heading'
+        ? 'M6.25 3 4.75 13M11.25 3l-1.5 10M3 6h10.5M2.5 10H13'
+        : 'M4 2.5h5.25L12.5 5.75V13.5h-8.5v-11ZM9 2.5V6h3.5M5.75 8.5h4.5M5.75 11h3',
+    );
+    svg.append(path);
+    return svg;
+  }
+
+  function getRecommendedResults(docs: SearchDoc[]): SearchResultItem[] {
+    const byHref = new Map(docs.map((doc) => [doc.href, doc]));
+    const picked: SearchDoc[] = [];
+    const seen = new Set<string>();
+
+    for (const href of RECOMMENDED_HREFS) {
+      const doc = byHref.get(href);
+      if (doc && !seen.has(doc.href)) {
+        picked.push(doc);
+        seen.add(doc.href);
+      }
+    }
+    for (const doc of docs) {
+      if (picked.length >= 6) break;
+      if (!seen.has(doc.href)) {
+        picked.push(doc);
+        seen.add(doc.href);
+      }
+    }
+
+    return picked.map((doc) => ({
+      kind: 'doc',
+      href: doc.href,
+      title: doc.title,
+      badge: doc.section,
+      snippet: doc.description || doc.excerpt,
+      score: 0,
+    }));
+  }
+
+  function searchDocs(
+    docs: SearchDoc[],
+    rawQuery: string,
+  ): { items: SearchResultItem[]; terms: string[] } {
+    const normalized = rawQuery.trim().toLowerCase();
+    if (!normalized) {
+      return { items: getRecommendedResults(docs), terms: [] };
+    }
+
+    const terms = Array.from(
+      new Set(normalized.split(/\s+/).filter((term) => term.length > 0)),
+    );
+    const results: SearchResultItem[] = [];
+
+    for (const doc of docs) {
+      const titleL = doc.title.toLowerCase();
+      const descL = doc.description.toLowerCase();
+      const sectionL = doc.section.toLowerCase();
+      const excerptL = doc.excerpt.toLowerCase();
+      const headingsTextL = doc.headings
+        .map((heading) => heading.text.toLowerCase())
+        .join(' ');
+      const combined = `${titleL} ${sectionL} ${descL} ${headingsTextL} ${excerptL}`;
+
+      if (!terms.every((term) => combined.includes(term))) continue;
+
+      const titleHits = terms.filter((term) => titleL.includes(term)).length;
+      const descHits = terms.filter((term) => descL.includes(term)).length;
+      const sectionHits = terms.filter((term) =>
+        sectionL.includes(term),
+      ).length;
+      const excerptHits = terms.filter((term) =>
+        excerptL.includes(term),
+      ).length;
+
+      // 权重层级严格区分：文档标题 (300+) > 小节标题 (200+) > 描述 (100+) > 正文摘要 (20+)
+      let docScore = 0;
+      if (titleHits === terms.length) {
+        docScore = 400;
+        if (titleL === normalized) docScore += 100;
+        else if (titleL.startsWith(normalized)) docScore += 50;
+        else if (titleL.includes(normalized)) docScore += 30;
+      } else if (titleHits > 0) {
+        docScore = 300 + titleHits * 20;
+      }
+
+      if (descHits === terms.length) {
+        docScore = Math.max(docScore, 140) + (docScore >= 300 ? 20 : 0);
+        if (descL.includes(normalized)) docScore += 20;
+      } else if (descHits > 0) {
+        docScore = Math.max(docScore, 100 + descHits * 10);
+      }
+
+      if (excerptHits === terms.length) {
+        docScore =
+          Math.max(docScore, 50) + (excerptL.includes(normalized) ? 10 : 0);
+      } else if (excerptHits > 0) {
+        docScore = Math.max(docScore, 20 + excerptHits * 8);
+      }
+
+      if (sectionHits > 0) {
+        docScore += sectionHits * 12;
+      }
+
+      const matchedHeadings: SearchResultItem[] = [];
+      for (const heading of doc.headings) {
+        const headingL = heading.text.toLowerCase();
+        const headingHits = terms.filter((term) =>
+          headingL.includes(term),
+        ).length;
+        if (headingHits === 0) continue;
+
+        let headingScore =
+          headingHits === terms.length ? 260 : 200 + headingHits * 15;
+        if (headingL === normalized) headingScore += 30;
+        else if (headingL.includes(normalized)) headingScore += 15;
+        if (titleHits > 0) headingScore += Math.min(titleHits * 3, 9);
+
+        matchedHeadings.push({
+          kind: 'heading',
+          href: `${doc.href}#${heading.slug}`,
+          title: heading.text,
+          badge: doc.section ? `${doc.section} · ${doc.title}` : doc.title,
+          snippet: doc.description || sliceSnippet(doc.excerpt, terms),
+          score: headingScore,
+        });
+      }
+
+      matchedHeadings.sort((a, b) => b.score - a.score);
+      const topHeadings = matchedHeadings.slice(0, 3);
+      results.push(...topHeadings);
+
+      const hasDirectDocMatch =
+        titleHits > 0 || descHits > 0 || excerptHits > 0 || sectionHits > 0;
+      if (hasDirectDocMatch || topHeadings.length === 0) {
+        const snippetSource =
+          descHits > 0 || excerptHits === 0
+            ? doc.description || doc.excerpt
+            : doc.excerpt;
+        results.push({
+          kind: 'doc',
+          href: doc.href,
+          title: doc.title,
+          badge: doc.section,
+          snippet: sliceSnippet(snippetSource, terms),
+          score: docScore || 10,
+        });
+      }
+    }
+
+    results.sort((a, b) => b.score - a.score);
+    return { items: results.slice(0, MAX_RESULTS), terms };
+  }
+
+  function initDocSearch() {
+    controller?.abort();
+    controller = new AbortController();
+    const { signal } = controller;
+
+    const root = document.querySelector<HTMLElement>('[data-doc-search]');
+    const openButton = root?.querySelector<HTMLButtonElement>(
+      '[data-doc-search-open]',
+    );
+    const shortcutBadge = root?.querySelector<HTMLElement>(
+      '[data-doc-search-shortcut]',
+    );
+    const dialog = root?.querySelector<HTMLDialogElement>(
+      '[data-doc-search-dialog]',
+    );
+    const input = root?.querySelector<HTMLInputElement>(
+      '[data-doc-search-input]',
+    );
+    const clearButton = root?.querySelector<HTMLButtonElement>(
+      '[data-doc-search-clear]',
+    );
+    const closeButton = root?.querySelector<HTMLButtonElement>(
+      '[data-doc-search-close]',
+    );
+    const statusEl = root?.querySelector<HTMLElement>(
+      '[data-doc-search-status]',
+    );
+    const resultsEl = root?.querySelector<HTMLElement>(
+      '[data-doc-search-results]',
+    );
+
+    if (
+      !root ||
+      !openButton ||
+      !dialog ||
+      !input ||
+      !clearButton ||
+      !closeButton ||
+      !statusEl ||
+      !resultsEl
+    ) {
+      return;
+    }
+
+    const isApple = /Mac|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if (shortcutBadge && !isApple) {
+      shortcutBadge.textContent = 'Ctrl K';
+      openButton.title = '搜索文档 (Ctrl+K)';
+    }
+
+    let renderedLinks: HTMLAnchorElement[] = [];
+    let activeIndex = -1;
+    let shouldRestoreFocus = true;
+    let renderToken = 0;
+
+    function updateClearVisibility() {
+      clearButton!.hidden = input!.value.length === 0;
+    }
+
+    function setActive(index: number, scroll = false) {
+      if (renderedLinks.length === 0) {
+        activeIndex = -1;
+        input!.removeAttribute('aria-activedescendant');
+        return;
+      }
+      const next =
+        ((index % renderedLinks.length) + renderedLinks.length) %
+        renderedLinks.length;
+      if (activeIndex >= 0 && renderedLinks[activeIndex]) {
+        renderedLinks[activeIndex].setAttribute('aria-selected', 'false');
+      }
+      activeIndex = next;
+      const target = renderedLinks[activeIndex];
+      target.setAttribute('aria-selected', 'true');
+      input!.setAttribute('aria-activedescendant', target.id);
+      if (scroll) {
+        target.scrollIntoView({ block: 'nearest' });
+      }
+    }
+
+    function renderEmpty(message: string, hint?: string) {
+      renderedLinks = [];
+      activeIndex = -1;
+      input!.removeAttribute('aria-activedescendant');
+      resultsEl!.replaceChildren();
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'px-4 py-10 text-center';
+
+      const title = document.createElement('p');
+      title.className = 'text-sm font-medium text-muted';
+      title.textContent = message;
+      wrapper.append(title);
+
+      if (hint) {
+        const desc = document.createElement('p');
+        desc.className = 'mt-1.5 text-xs text-subtle';
+        desc.textContent = hint;
+        wrapper.append(desc);
+      }
+
+      resultsEl!.append(wrapper);
+    }
+
+    function renderResults(query: string) {
+      const docs = indexCache;
+      if (!docs) return;
+
+      const { items, terms } = searchDocs(docs, query);
+      const trimmed = query.trim();
+
+      if (!trimmed) {
+        statusEl!.textContent = '推荐文档';
+      } else if (items.length === 0) {
+        statusEl!.textContent = '搜索结果';
+        renderEmpty(
+          `没有找到与「${trimmed}」相关的文档`,
+          '试试更短的关键词，或搜索模组、模型、检定、队友等主题。',
+        );
+        return;
+      } else {
+        statusEl!.textContent = `找到 ${items.length} 条结果`;
+      }
+
+      const fragment = document.createDocumentFragment();
+      const nextLinks: HTMLAnchorElement[] = [];
+
+      items.forEach((item, index) => {
+        const link = document.createElement('a');
+        link.id = `doc-search-item-${index}`;
+        link.href = item.href;
+        link.setAttribute('role', 'option');
+        link.setAttribute('aria-selected', index === 0 ? 'true' : 'false');
+        link.className =
+          'group flex items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-surface-active/60 aria-selected:bg-surface-active/90';
+
+        const iconBox = document.createElement('span');
+        iconBox.className =
+          'mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg border border-line bg-canvas text-subtle transition-colors group-aria-selected:border-accent/35 group-aria-selected:bg-accent/10 group-aria-selected:text-accent';
+        iconBox.append(createIconSvg(item.kind));
+
+        const content = document.createElement('span');
+        content.className = 'min-w-0 flex-1';
+
+        const headerRow = document.createElement('span');
+        headerRow.className = 'flex items-center gap-2';
+
+        const titleEl = document.createElement('span');
+        titleEl.className =
+          'truncate text-sm font-medium text-foreground transition-colors group-aria-selected:text-link';
+        titleEl.append(createHighlightedFragment(item.title, terms));
+        headerRow.append(titleEl);
+
+        if (item.badge) {
+          const badgeEl = document.createElement('span');
+          badgeEl.className =
+            'max-w-[45%] shrink-0 truncate rounded-md border border-line/80 bg-canvas/80 px-1.5 py-0.5 text-[10px] leading-none text-subtle';
+          badgeEl.textContent = item.badge;
+          headerRow.append(badgeEl);
+        }
+
+        content.append(headerRow);
+
+        if (item.snippet) {
+          const snippetEl = document.createElement('span');
+          snippetEl.className =
+            'mt-1 block truncate text-xs leading-5 text-muted';
+          snippetEl.append(createHighlightedFragment(item.snippet, terms));
+          content.append(snippetEl);
+        }
+
+        const enterHint = document.createElement('span');
+        enterHint.className =
+          'mt-1 shrink-0 font-mono text-xs text-subtle opacity-0 transition-opacity group-aria-selected:opacity-100';
+        enterHint.setAttribute('aria-hidden', 'true');
+        enterHint.textContent = '↵';
+
+        link.append(iconBox, content, enterHint);
+
+        link.addEventListener('mouseenter', () => setActive(index, false), {
+          signal,
+        });
+        link.addEventListener(
+          'click',
+          (event) => {
+            const modified =
+              event.metaKey ||
+              event.ctrlKey ||
+              event.shiftKey ||
+              event.altKey ||
+              event.button !== 0;
+            shouldRestoreFocus = modified;
+            if (dialog!.open) dialog!.close();
+          },
+          { signal },
+        );
+
+        nextLinks.push(link);
+        fragment.append(link);
+      });
+
+      resultsEl!.replaceChildren(fragment);
+      renderedLinks = nextLinks;
+      activeIndex = nextLinks.length > 0 ? 0 : -1;
+      if (activeIndex === 0) {
+        input!.setAttribute('aria-activedescendant', nextLinks[0].id);
+      } else {
+        input!.removeAttribute('aria-activedescendant');
+      }
+    }
+
+    async function ensureIndexAndRender() {
+      const token = ++renderToken;
+      if (indexCache) {
+        renderResults(input!.value);
+        return;
+      }
+      statusEl!.textContent = '正在加载索引…';
+      renderEmpty('正在加载文档索引…');
+      try {
+        await loadIndex();
+        if (token !== renderToken || !dialog!.open) return;
+        renderResults(input!.value);
+      } catch {
+        if (token !== renderToken || !dialog!.open) return;
+        statusEl!.textContent = '加载失败';
+        renderEmpty('文档索引加载失败', '请检查网络后重新打开搜索。');
+      }
+    }
+
+    function openDialog() {
+      if (dialog!.open) return;
+      shouldRestoreFocus = true;
+      dialog!.showModal();
+      updateClearVisibility();
+      input!.focus();
+      input!.select();
+      void ensureIndexAndRender();
+    }
+
+    function closeDialog(restoreFocus = true) {
+      if (!dialog!.open) return;
+      shouldRestoreFocus = restoreFocus;
+      dialog!.close();
+    }
+
+    openButton.addEventListener('click', openDialog, { signal });
+    closeButton.addEventListener('click', () => closeDialog(true), { signal });
+    clearButton.addEventListener(
+      'click',
+      () => {
+        input.value = '';
+        updateClearVisibility();
+        renderResults('');
+        input.focus();
+      },
+      { signal },
+    );
+
+    dialog.addEventListener(
+      'click',
+      (event) => {
+        if (event.target === dialog) {
+          closeDialog(true);
+        }
+      },
+      { signal },
+    );
+
+    dialog.addEventListener(
+      'close',
+      () => {
+        if (shouldRestoreFocus) {
+          openButton.focus({ preventScroll: true });
+        }
+        shouldRestoreFocus = true;
+      },
+      { signal },
+    );
+
+    input.addEventListener(
+      'input',
+      () => {
+        updateClearVisibility();
+        if (indexCache) {
+          renderResults(input.value);
+        }
+      },
+      { signal },
+    );
+
+    dialog.addEventListener(
+      'keydown',
+      (event) => {
+        if (event.isComposing || event.key === 'Process') return;
+        if (event.key === 'ArrowDown') {
+          event.preventDefault();
+          setActive(activeIndex + 1, true);
+        } else if (event.key === 'ArrowUp') {
+          event.preventDefault();
+          setActive(activeIndex - 1, true);
+        } else if (
+          event.key === 'Enter' &&
+          activeIndex >= 0 &&
+          !(event.target instanceof HTMLButtonElement) &&
+          !(event.target instanceof HTMLAnchorElement)
+        ) {
+          const target = renderedLinks[activeIndex];
+          if (target) {
+            event.preventDefault();
+            target.click();
+          }
+        }
+      },
+      { signal },
+    );
+
+    window.addEventListener(
+      'keydown',
+      (event) => {
+        if (event.isComposing || event.key === 'Process') return;
+        if (
+          (event.metaKey || event.ctrlKey) &&
+          !event.altKey &&
+          !event.shiftKey &&
+          event.key.toLowerCase() === 'k'
+        ) {
+          event.preventDefault();
+          if (dialog.open) closeDialog(true);
+          else openDialog();
+        }
+      },
+      { signal },
+    );
+  }
+
+  initDocSearch();
+  document.addEventListener('astro:page-load', initDocSearch);
+  document.addEventListener('astro:before-swap', () => {
+    controller?.abort();
+    controller = undefined;
+    const dialog = document.querySelector<HTMLDialogElement>(
+      '[data-doc-search-dialog]',
+    );
+    if (dialog?.open) dialog.close();
+    const input = document.querySelector<HTMLInputElement>(
+      '[data-doc-search-input]',
+    );
+    if (input) input.value = '';
+  });
+</script>

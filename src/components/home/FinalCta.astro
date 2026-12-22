@@ -1,0 +1,77 @@
+---
+import { startHref } from '../../data/site';
+---
+
+<section class="relative py-20 sm:py-28" aria-labelledby="final-cta-title">
+  <div class="shell">
+    <div
+      class="surface-card relative overflow-hidden rounded-3xl px-6 py-14 text-center sm:px-12 sm:py-20"
+      data-reveal
+    >
+      <div
+        class="final-cta-glow pointer-events-none absolute inset-0"
+        aria-hidden="true"
+      ></div>
+      <div class="grain-overlay absolute inset-0" aria-hidden="true" />
+
+      <div class="relative z-10 mx-auto max-w-2xl">
+        <h2
+          id="final-cta-title"
+          class="font-display text-[clamp(1.75rem,3.6vw,2.5rem)] leading-[1.35] font-semibold tracking-tight text-balance"
+        >
+          下载 TARP，<span class="text-accent">开始第一场冒险。</span>
+        </h2>
+        <p class="mx-auto mt-4 max-w-xl text-[0.95rem] leading-8 text-muted sm:text-base">
+          开源免费、本地运行。拉上 AI 队友或邀请朋友联机，打开就能开团。
+        </p>
+
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-3.5">
+          <a
+            href="/#downloads"
+            class="inline-flex h-12 items-center justify-center gap-2.5 rounded-lg bg-foreground px-6 text-[0.95rem] font-medium text-canvas transition-colors hover:bg-foreground/85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+          >
+            <svg
+              class="size-4 shrink-0"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3v12 m-5-5 5 5 5-5 M4 16v5h16v-5" />
+            </svg>
+            <span>立即下载</span>
+          </a>
+          <a
+            href={startHref}
+            class="inline-flex h-12 items-center justify-center gap-2 rounded-lg border border-line bg-surface-raised/60 px-6 text-[0.95rem] font-medium text-foreground transition-colors hover:border-accent/50 hover:bg-surface-active/60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+          >
+            <span>阅读快速开始</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .final-cta-glow {
+    background:
+      radial-gradient(
+        60% 75% at 32% -10%,
+        color-mix(in srgb, var(--color-accent) 18%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        50% 65% at 72% -15%,
+        color-mix(in srgb, var(--color-accent-warm) 14%, transparent),
+        transparent 68%
+      );
+  }
+  :global(:root[data-theme='light']) .final-cta-glow {
+    opacity: 0.65;
+  }
+</style>

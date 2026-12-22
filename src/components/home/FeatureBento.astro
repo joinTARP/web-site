@@ -1,0 +1,1136 @@
+---
+import catalog from '../../data/modules/catalog.json';
+import { modulesHref } from '../../data/site';
+import {
+  catalogSchema,
+  moduleCoverUrl,
+  moduleImportUrl,
+} from '../../lib/modules';
+
+const roomMembers = [
+  { name: '林远', role: '调查员', status: 'online' as const, badge: '在线' },
+  { name: '苏禾', role: '古籍学者', status: 'online' as const, badge: '在线' },
+  {
+    name: '周明',
+    role: '守夜人',
+    status: 'relay' as const,
+    badge: 'AI 接力中',
+  },
+];
+
+const storageItems = [
+  { label: 'sessions/', desc: '冒险存档与笔记', accent: false },
+  { label: 'modules/', desc: '本地模组源文件', accent: false },
+  { label: '本地模型 / API', desc: '分角色独立配置模型与语音', accent: true },
+];
+
+const featuredModules = catalogSchema
+  .parse(catalog)
+  .slice(0, 2)
+  .map((entry) => ({
+    ...entry,
+    importUrl: moduleImportUrl(entry.repository, entry.revision),
+    repositoryUrl: `https://github.com/${entry.repository}/tree/${entry.revision}`,
+    coverUrl: moduleCoverUrl(
+      entry.repository,
+      entry.revision,
+      entry.metadata.cover,
+    ),
+  }));
+
+const showCommunityCard = featuredModules.length < 2;
+---
+
+<section
+  id="features"
+  class="relative py-[clamp(64px,8vw,108px)]"
+  aria-labelledby="features-title"
+>
+  <div class="shell">
+    <header class="max-w-2xl" data-reveal>
+      <p class="text-sm font-medium tracking-[0.12em] text-muted">更多能力</p>
+      <h2
+        id="features-title"
+        class="mt-3 font-display text-[1.875rem] leading-[1.35] font-semibold tracking-tight sm:text-[2rem] lg:text-[clamp(2.25rem,3vw,2.5rem)]"
+      >
+        能联机，有地图，
+        <br />
+        <span class="text-accent">数据都在你本地。</span>
+      </h2>
+    </header>
+
+    <div class="mt-10 grid grid-cols-1 gap-5 md:grid-cols-12">
+      <!-- 卡片 1：多人联机与离线 AI 接力 -->
+      <article
+        class="surface-card bento-card group relative flex flex-col justify-between gap-6 overflow-hidden rounded-2xl p-6 transition-colors duration-300 hover:border-accent/40 sm:p-7 md:col-span-7"
+        data-bento-card
+        data-reveal
+      >
+        <div class="relative z-1">
+          <h3 class="font-display text-xl font-semibold tracking-tight text-foreground">
+            多人联机与离线 AI 接力
+          </h3>
+          <p class="mt-2.5 text-sm leading-7 text-muted">
+            支持局域网地址直连与房间码互联网联机，已批准成员免重复审核快速重连；队友临时掉线时，房主可一键开启
+            AI 接力，回归后平滑接回角色。
+          </p>
+        </div>
+
+        <div
+          class="relative z-1 rounded-xl border border-line/80 bg-canvas/75 p-4 light:bg-surface-raised/70"
+          aria-hidden="true"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line/70 pb-3">
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] text-subtle">房间码</span>
+              <span class="rounded-md border border-line bg-surface px-2 py-0.5 font-mono text-xs font-medium tracking-wider text-foreground tabular-nums">
+                TARP-492K
+              </span>
+            </div>
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-success/25 bg-success/10 px-2.5 py-0.5 text-[11px] font-medium text-success">
+              <span class="size-1.5 rounded-full bg-current"></span>
+              加密直连
+            </span>
+          </div>
+
+          <ul class="mt-3 grid gap-2">
+            {roomMembers.map((member) => (
+              <li class="flex items-center justify-between gap-3 rounded-lg border border-line/60 bg-surface/80 px-3 py-2">
+                <div class="flex min-w-0 items-center gap-2.5">
+                  <span
+                    class:list={[
+                      'grid size-7 shrink-0 place-items-center rounded-full text-xs font-medium',
+                      member.status === 'relay'
+                        ? 'bg-accent-warm/15 text-accent-warm'
+                        : 'bg-accent/15 text-accent',
+                    ]}
+                  >
+                    {member.name[0]}
+                  </span>
+                  <div class="min-w-0">
+                    <span class="text-xs font-medium text-foreground">
+                      {member.name}
+                    </span>
+                    <span class="ml-2 text-[11px] text-subtle">
+                      {member.role}
+                    </span>
+                  </div>
+                </div>
+                <span
+                  class:list={[
+                    'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium',
+                    member.status === 'relay'
+                      ? 'border-accent-warm/30 bg-accent-warm/12 text-accent-warm'
+                      : 'border-success/25 bg-success/10 text-success',
+                  ]}
+                >
+                  <span class="size-1.5 rounded-full bg-current"></span>
+                  {member.badge}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="relative z-1">
+          <a
+            href="/docs/getting-started/first-adventure/"
+            class="inline-flex items-center gap-1.5 text-sm font-medium text-link transition-colors hover:text-foreground"
+          >
+            <span>了解联机指南</span>
+            <span
+              class="transition-transform duration-200 group-hover:translate-x-0.5"
+              aria-hidden="true"
+            >
+              →
+            </span>
+          </a>
+        </div>
+      </article>
+
+      <!-- 卡片 2：战术地图与动态迷雾视野 -->
+      <article
+        class="surface-card bento-card group relative flex flex-col justify-between gap-6 overflow-hidden rounded-2xl p-6 transition-colors duration-300 hover:border-accent/40 sm:p-7 md:col-span-5"
+        data-bento-card
+        data-reveal
+      >
+        <div class="relative z-1">
+          <h3 class="font-display text-xl font-semibold tracking-tight text-foreground">
+            战术地图与动态迷雾视野
+          </h3>
+          <p class="mt-2.5 text-sm leading-7 text-muted">
+            全队共享实时视野，墙体与关闭的门自然遮挡视线；未探索区域笼罩迷雾，已探索地形保留记忆。在地图上直接规划路点移动，由主持裁定进度。
+          </p>
+        </div>
+
+        <div
+          class="tactical-map group/map relative z-1 overflow-hidden rounded-xl border border-line/80 bg-[#0d1016] light:bg-[#eef2f7]"
+          data-tactical-map
+          data-door-open="false"
+          role="region"
+          aria-label="战术地图视野交互演示"
+        >
+          <div class="flex items-center justify-between gap-2 border-b border-line/70 bg-surface/65 px-3 py-2 light:border-[#d5dde8] light:bg-[#e4eaf2]/90">
+            <div class="flex min-w-0 items-center gap-2">
+              <span
+                class="size-2 shrink-0 rounded-full bg-accent"
+                aria-hidden="true"
+              ></span>
+              <span class="truncate text-[11px] font-medium text-foreground">
+                后山古墓 · B1 层
+              </span>
+            </div>
+            <button
+              type="button"
+              data-map-door-toggle
+              aria-pressed="false"
+              class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-accent-warm/35 bg-accent-warm/12 px-2.5 py-0.5 text-[10px] font-medium text-accent-warm transition-colors duration-200 hover:border-accent-warm/55 hover:bg-accent-warm/20 group-data-[door-open=true]/map:border-success/35 group-data-[door-open=true]/map:bg-success/12 group-data-[door-open=true]/map:text-success group-data-[door-open=true]/map:hover:border-success/55 group-data-[door-open=true]/map:hover:bg-success/20"
+            >
+              <span
+                class="size-1.5 rounded-full bg-current"
+                aria-hidden="true"
+              ></span>
+              <span class="group-data-[door-open=true]/map:hidden">
+                点击开门
+              </span>
+              <span class="hidden group-data-[door-open=true]/map:inline">
+                关上门
+              </span>
+            </button>
+          </div>
+
+          <svg
+            viewBox="0 0 360 180"
+            class="block h-auto w-full select-none"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <defs>
+              <pattern
+                id="tactical-grid"
+                width="20"
+                height="20"
+                patternUnits="userSpaceOnUse"
+              >
+                <path
+                  d="M 20 0 L 0 0 0 20"
+                  stroke="var(--map-grid)"
+                  stroke-width="1"
+                />
+              </pattern>
+              <radialGradient
+                id="vision-cone"
+                cx="0"
+                cy="0"
+                r="1"
+                gradientUnits="userSpaceOnUse"
+                gradientTransform="translate(86 122) rotate(-26) scale(165 110)"
+              >
+                <stop offset="0%" stop-color="var(--map-vision-0)" />
+                <stop offset="65%" stop-color="var(--map-vision-1)" />
+                <stop offset="100%" stop-color="var(--map-vision-2)" />
+              </radialGradient>
+              <radialGradient
+                id="vision-cone-pierce"
+                cx="0"
+                cy="0"
+                r="1"
+                gradientUnits="userSpaceOnUse"
+                gradientTransform="translate(86 122) rotate(-14) scale(276 156)"
+              >
+                <stop offset="0%" stop-color="var(--map-vision-0)" />
+                <stop offset="58%" stop-color="var(--map-vision-1)" />
+                <stop offset="100%" stop-color="var(--map-vision-2)" />
+              </radialGradient>
+            </defs>
+
+            <rect
+              width="360"
+              height="180"
+              fill="url(#tactical-grid)"
+              aria-hidden="true"
+            />
+
+            <!-- 右侧密室外墙（迷雾散开后显露） -->
+            <path
+              d="M244 24 H338 V156 H244"
+              stroke="var(--map-chamber-wall)"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            />
+
+            <!-- 扇形视野光锥（受墙与关闭的门遮挡） -->
+            <path
+              d="M86 122 L198 34 L244 68 L244 134 Z"
+              fill="url(#vision-cone)"
+              aria-hidden="true"
+            />
+
+            <!-- 门打开后的穿透视野光锥 -->
+            <path
+              class="tactical-vision-pierce"
+              d="M244 68 L338 30 L338 148 L244 100 Z"
+              fill="url(#vision-cone-pierce)"
+              aria-hidden="true"
+            />
+
+            <!-- 密室隐藏目标（门打开迷雾散开后浮现） -->
+            <g class="tactical-chamber-secrets" aria-hidden="true">
+              <!-- 古老石箱 -->
+              <circle cx="304" cy="48" r="11" fill="var(--map-relic-halo)" />
+              <rect
+                x="298"
+                y="44"
+                width="12"
+                height="8"
+                rx="1.5"
+                fill="var(--map-badge-bg)"
+                stroke="var(--map-relic)"
+                stroke-width="1.3"
+              />
+              <line
+                x1="298"
+                y1="47.2"
+                x2="310"
+                y2="47.2"
+                stroke="var(--map-relic)"
+                stroke-width="1"
+              />
+              <circle cx="304" cy="48.2" r="1.2" fill="var(--map-relic)" />
+              <text
+                x="304"
+                y="65"
+                text-anchor="middle"
+                fill="var(--map-relic-text)"
+                font-size="8.5"
+                font-weight="500"
+                font-family="var(--font-sans)"
+              >
+                古老石箱
+              </text>
+
+              <!-- 潜伏警戒标记 -->
+              <circle
+                class="tactical-alert-ping"
+                cx="308"
+                cy="124"
+                r="6"
+                stroke="var(--map-alert)"
+                stroke-width="1.2"
+              />
+              <circle cx="308" cy="124" r="8" fill="var(--map-alert-halo)" />
+              <circle cx="308" cy="124" r="3" fill="var(--map-alert)" />
+              <text
+                x="308"
+                y="142"
+                text-anchor="middle"
+                fill="var(--map-alert-text)"
+                font-size="8.5"
+                font-weight="500"
+                font-family="var(--font-sans)"
+              >
+                微弱异动
+              </text>
+            </g>
+
+            <!-- 未探索迷雾区域（右侧墙后） -->
+            <g class="tactical-fog" aria-hidden="true">
+              <rect
+                x="244"
+                y="18"
+                width="100"
+                height="144"
+                rx="4"
+                fill="var(--map-fog)"
+              />
+              <text
+                x="294"
+                y="95"
+                text-anchor="middle"
+                fill="var(--map-fog-text)"
+                font-size="10"
+                font-family="var(--font-sans)"
+              >
+                未探索迷雾
+              </text>
+            </g>
+
+            <!-- 房间墙线 -->
+            <path
+              d="M24 24 H244 V66 M244 102 V156 H24 V24"
+              stroke="var(--map-wall)"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            />
+            <!-- 内隔断墙 -->
+            <path
+              d="M128 24 V78"
+              stroke="var(--map-wall)"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              aria-hidden="true"
+            />
+
+            <!-- 虚线移动路点 -->
+            <path
+              class="tactical-path"
+              d="M86 122 L148 112 L212 84"
+              stroke="var(--map-path)"
+              stroke-width="1.75"
+              stroke-dasharray="4 4"
+              stroke-linecap="round"
+              aria-hidden="true"
+            />
+            <!-- 门打开后穿过门洞的延伸路点 -->
+            <path
+              class="tactical-path tactical-path-ext"
+              d="M212 84 L244 84 L296 86"
+              stroke="var(--map-path)"
+              stroke-width="1.75"
+              stroke-dasharray="4 4"
+              stroke-linecap="round"
+              aria-hidden="true"
+            />
+            <circle
+              cx="148"
+              cy="112"
+              r="3"
+              fill="var(--map-path)"
+              aria-hidden="true"
+            />
+            <circle
+              cx="212"
+              cy="84"
+              r="3"
+              fill="var(--map-path)"
+              aria-hidden="true"
+            />
+            <circle
+              class="tactical-waypoint-closed"
+              cx="212"
+              cy="84"
+              r="5.5"
+              fill="var(--map-token-halo)"
+              stroke="var(--map-path)"
+              stroke-width="1.5"
+              aria-hidden="true"
+            />
+            <g class="tactical-waypoint-open" aria-hidden="true">
+              <circle cx="296" cy="86" r="8" fill="var(--map-token-halo)" />
+              <circle
+                cx="296"
+                cy="86"
+                r="4.5"
+                fill="var(--map-badge-bg)"
+                stroke="var(--map-path)"
+                stroke-width="1.6"
+              />
+              <circle cx="296" cy="86" r="1.8" fill="var(--map-path)" />
+            </g>
+
+            <!-- 角色标记 -->
+            <circle
+              cx="86"
+              cy="122"
+              r="9"
+              fill="var(--map-token-halo)"
+              aria-hidden="true"
+            />
+            <circle
+              cx="86"
+              cy="122"
+              r="5"
+              fill="var(--map-token)"
+              stroke="var(--map-token-ring)"
+              stroke-width="1.5"
+              aria-hidden="true"
+            />
+
+            <!-- 测距标牌 -->
+            <g transform="translate(154 62)" aria-hidden="true">
+              <rect
+                width="44"
+                height="20"
+                rx="6"
+                fill="var(--map-badge-bg)"
+                stroke="var(--map-badge-border)"
+                stroke-width="1"
+              />
+              <text
+                data-map-distance
+                x="22"
+                y="13.5"
+                text-anchor="middle"
+                fill="var(--map-badge-text)"
+                font-size="10.5"
+                font-weight="600"
+                font-family="var(--font-mono)"
+                class="tabular-nums"
+              >
+                12m
+              </text>
+            </g>
+
+            <!-- 可交互石门（支持点击与键盘触发开关） -->
+            <g
+              role="button"
+              tabindex="0"
+              data-map-door-hotspot
+              aria-label="推开或关闭石门"
+              aria-pressed="false"
+              class="tactical-door-hotspot cursor-pointer outline-none"
+            >
+              <rect
+                x="228"
+                y="56"
+                width="52"
+                height="56"
+                rx="8"
+                fill="transparent"
+              />
+              <rect
+                class="tactical-door-focus"
+                x="232"
+                y="60"
+                width="24"
+                height="48"
+                rx="6"
+                stroke="var(--color-accent)"
+                stroke-width="1.5"
+                stroke-dasharray="3 2"
+              />
+              <ellipse
+                class="tactical-door-glow"
+                cx="244"
+                cy="84"
+                rx="11"
+                ry="20"
+                fill="var(--map-door-glow)"
+              />
+              <g transform="translate(244 68)">
+                <g class="tactical-door-pivot">
+                  <line
+                    class="tactical-door-leaf"
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="32"
+                    stroke-width="4"
+                    stroke-linecap="round"
+                  />
+                </g>
+                <circle cx="0" cy="0" r="2.2" fill="var(--map-wall)" />
+              </g>
+            </g>
+          </svg>
+
+          <div class="flex items-center justify-between gap-2 border-t border-line/60 bg-surface/50 px-3 py-1.5 text-[10.5px] text-subtle light:border-[#d5dde8]/80 light:bg-[#e4eaf2]/65">
+            <span data-map-status aria-live="polite" class="truncate">
+              视线被石门阻挡 · 点击石门或按钮推开
+            </span>
+            <span class="shrink-0 font-medium text-accent">共享视野</span>
+          </div>
+        </div>
+
+        <div class="relative z-1">
+          <a
+            href="/docs/play/ai-host/"
+            class="inline-flex items-center gap-1.5 text-sm font-medium text-link transition-colors hover:text-foreground"
+          >
+            <span>了解地图移动</span>
+            <span
+              class="transition-transform duration-200 group-hover:translate-x-0.5"
+              aria-hidden="true"
+            >
+              →
+            </span>
+          </a>
+        </div>
+      </article>
+
+      <!-- 卡片 3：本地优先，接入你的模型 -->
+      <article
+        class="surface-card bento-card group relative flex flex-col justify-between gap-6 overflow-hidden rounded-2xl p-6 transition-colors duration-300 hover:border-accent/40 sm:p-7 md:col-span-5"
+        data-bento-card
+        data-reveal
+      >
+        <div class="relative z-1">
+          <h3 class="font-display text-xl font-semibold tracking-tight text-foreground">
+            本地优先，接入你的模型
+          </h3>
+          <p class="mt-2.5 text-sm leading-7 text-muted">
+            模组、冒险存档与个人笔记全部保存在本机，随时可备份迁移。自由配置主流云端大模型或本地模型，也能为每位
+            AI 队友单独指定模型与语音。
+          </p>
+        </div>
+
+        <ul class="relative z-1 grid gap-2.5" aria-hidden="true">
+          {storageItems.map((item) => (
+            <li
+              class:list={[
+                'flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5',
+                item.accent
+                  ? 'border-accent/25 bg-accent/8'
+                  : 'border-line/80 bg-canvas/75 light:bg-surface-raised/70',
+              ]}
+            >
+              <div class="flex items-center gap-2.5">
+                <span
+                  class:list={[
+                    'size-1.5 shrink-0 rounded-full',
+                    item.accent ? 'bg-accent' : 'bg-muted',
+                  ]}
+                ></span>
+                <span class="font-mono text-xs font-medium text-foreground">
+                  {item.label}
+                </span>
+              </div>
+              <span class="text-[11px] text-subtle">{item.desc}</span>
+            </li>
+          ))}
+        </ul>
+      </article>
+
+      <!-- 卡片 4：模组库一键导入，开箱即玩 -->
+      <article
+        class="surface-card bento-card group relative flex flex-col justify-between gap-6 overflow-hidden rounded-2xl p-6 transition-colors duration-300 hover:border-accent/40 sm:p-7 md:col-span-7"
+        data-bento-card
+        data-reveal
+      >
+        <div class="relative z-1">
+          <h3 class="font-display text-xl font-semibold tracking-tight text-foreground">
+            模组库一键导入，开箱即玩
+          </h3>
+          <p class="mt-2.5 text-sm leading-7 text-muted">
+            浏览开源社区精选跑团模组，覆盖不同规则体系与题材；点击「一键导入」直接唤起桌面应用下载，几秒钟就能开启下一场冒险。
+          </p>
+        </div>
+
+        <div class="relative z-1 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+          {featuredModules.map((mod) => (
+            <div class="group/mod flex flex-col overflow-hidden rounded-xl border border-line/80 bg-canvas/75 transition-colors duration-200 hover:border-accent/45 light:bg-surface-raised/70">
+              <a
+                href={mod.repositoryUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`查看《${mod.metadata.name}》模组仓库（新标签页）`}
+                class="relative isolate grid aspect-video place-items-center overflow-hidden bg-surface-raised"
+              >
+                <span
+                  class="px-4 text-center text-base font-medium text-muted"
+                  aria-hidden="true"
+                >
+                  {mod.metadata.name}
+                </span>
+                {mod.coverUrl && (
+                  <img
+                    src={mod.coverUrl}
+                    alt={`${mod.metadata.name}封面`}
+                    width="480"
+                    height="270"
+                    loading="lazy"
+                    decoding="async"
+                    referrerpolicy="no-referrer"
+                    data-bento-cover
+                    onerror="this.setAttribute('hidden', '')"
+                    class="absolute inset-0 size-full object-cover transition-transform duration-500 ease-expo group-hover/mod:scale-[1.03] motion-reduce:transition-none"
+                  />
+                )}
+                {mod.metadata.system && (
+                  <span class="absolute top-2 left-2 z-10 rounded-md bg-black/55 px-2 py-0.5 text-[10px] font-medium text-white/95 backdrop-blur-xs">
+                    {mod.metadata.system}
+                  </span>
+                )}
+              </a>
+
+              <div class="flex flex-1 flex-col justify-between gap-3 p-3.5">
+                <div>
+                  <a
+                    href={mod.repositoryUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-sm font-medium text-foreground transition-colors hover:text-link"
+                  >
+                    {mod.metadata.name}
+                  </a>
+                  <p class="mt-1 line-clamp-2 text-xs leading-5 text-muted">
+                    {mod.metadata.description}
+                  </p>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 border-t border-line/60 pt-2.5">
+                  <a
+                    href={mod.repositoryUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="truncate text-[11px] text-subtle transition-colors hover:text-foreground"
+                  >
+                    {mod.metadata.author ?? mod.repository} · 仓库 ↗
+                  </a>
+                  <a
+                    href={mod.importUrl}
+                    class="inline-flex shrink-0 items-center gap-1 rounded-md border border-accent/30 bg-accent/12 px-2 py-1 text-[11px] font-medium text-accent transition-colors hover:bg-accent/20"
+                  >
+                    <svg
+                      class="size-3"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M12 4v10 m-4-4 4 4 4-4 M5 19h14" />
+                    </svg>
+                    <span>一键导入</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          ))}
+
+          {showCommunityCard && (
+            <a
+              href="/docs/modules/publishing/"
+              class="community-card group/add relative flex flex-col justify-between gap-4 overflow-hidden rounded-xl border border-dashed border-accent/35 bg-canvas/55 p-4 transition-colors duration-300 hover:border-accent/65 hover:bg-accent/6 light:bg-surface-raised/60"
+            >
+              <div class="relative z-1 flex items-center justify-between gap-2">
+                <span class="grid size-8 place-items-center rounded-lg border border-accent/25 bg-accent/10 text-accent transition-transform duration-300 group-hover/add:scale-105 motion-reduce:transition-none">
+                  <svg
+                    class="size-4"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                </span>
+                <span class="rounded-full border border-accent/25 bg-accent/10 px-2.5 py-0.5 text-[10px] font-medium text-accent">
+                  社区共建
+                </span>
+              </div>
+
+              <div class="relative z-1">
+                <p class="text-sm font-semibold text-foreground">
+                  收录你的模组
+                </p>
+                <p class="mt-1.5 text-xs leading-5 text-muted">
+                  模组基于标准 Git
+                  仓库开源维护，提交收录即可在官网展示并支持桌面端一键拉取导入。
+                </p>
+                <div class="mt-3 flex flex-wrap gap-1.5">
+                  <span class="rounded-md border border-line/80 bg-surface/75 px-2 py-0.5 font-mono text-[10px] text-subtle">
+                    Git 托管
+                  </span>
+                  <span class="rounded-md border border-line/80 bg-surface/75 px-2 py-0.5 font-mono text-[10px] text-subtle">
+                    PR 收录
+                  </span>
+                  <span class="rounded-md border border-line/80 bg-surface/75 px-2 py-0.5 font-mono text-[10px] text-subtle">
+                    tarp:// 导入
+                  </span>
+                </div>
+              </div>
+
+              <div class="relative z-1 flex items-center gap-1.5 text-xs font-medium text-link transition-colors group-hover/add:text-foreground">
+                <span>查看收录指南</span>
+                <span
+                  class="transition-transform duration-200 group-hover/add:translate-x-0.5"
+                  aria-hidden="true"
+                >
+                  →
+                </span>
+              </div>
+            </a>
+          )}
+        </div>
+
+        <div class="relative z-1">
+          <a
+            href={modulesHref}
+            class="inline-flex items-center gap-1.5 text-sm font-medium text-link transition-colors hover:text-foreground"
+          >
+            <span>逛逛模组库</span>
+            <span
+              class="transition-transform duration-200 group-hover:translate-x-0.5"
+              aria-hidden="true"
+            >
+              →
+            </span>
+          </a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  .bento-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background: radial-gradient(
+      420px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in srgb, var(--color-accent) 13%, transparent),
+      transparent 65%
+    );
+    opacity: 0;
+    transition: opacity 0.35s var(--ease-smooth);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .bento-card:hover::before {
+      opacity: 1;
+    }
+  }
+
+  .tactical-map {
+    --map-grid: rgb(126 168 216 / 0.11);
+    --map-fog: rgb(7 9 13 / 0.84);
+    --map-fog-text: #647084;
+    --map-vision-0: rgb(126 168 216 / 0.34);
+    --map-vision-1: rgb(126 168 216 / 0.1);
+    --map-vision-2: rgb(126 168 216 / 0);
+    --map-wall: rgb(156 165 180 / 0.58);
+    --map-chamber-wall: rgb(156 165 180 / 0.42);
+    --map-door: #d9a45b;
+    --map-door-open: rgb(217 164 91 / 0.54);
+    --map-door-glow: rgb(217 164 91 / 0.28);
+    --map-relic: #e6b873;
+    --map-relic-halo: rgb(217 164 91 / 0.2);
+    --map-relic-text: #e8c996;
+    --map-alert: #f08383;
+    --map-alert-halo: rgb(240 131 131 / 0.22);
+    --map-alert-text: rgb(240 131 131 / 0.88);
+    --map-path: #8bb4e3;
+    --map-token: #7ea8d8;
+    --map-token-halo: rgb(126 168 216 / 0.22);
+    --map-token-ring: #f1f3f7;
+    --map-badge-bg: #171a20;
+    --map-badge-border: rgb(126 168 216 / 0.45);
+    --map-badge-text: #f1f3f7;
+  }
+
+  :global(:root[data-theme='light']) .tactical-map {
+    --map-grid: rgb(61 111 163 / 0.12);
+    --map-fog: rgb(203 213 225 / 0.72);
+    --map-fog-text: #566375;
+    --map-vision-0: rgb(61 111 163 / 0.28);
+    --map-vision-1: rgb(61 111 163 / 0.09);
+    --map-vision-2: rgb(61 111 163 / 0);
+    --map-wall: rgb(71 85 105 / 0.72);
+    --map-chamber-wall: rgb(71 85 105 / 0.48);
+    --map-door: #b57b2a;
+    --map-door-open: rgb(181 123 42 / 0.48);
+    --map-door-glow: rgb(181 123 42 / 0.22);
+    --map-relic: #a86c1c;
+    --map-relic-halo: rgb(181 123 42 / 0.16);
+    --map-relic-text: #8a5614;
+    --map-alert: #c42b2b;
+    --map-alert-halo: rgb(196 43 43 / 0.16);
+    --map-alert-text: #a62626;
+    --map-path: #3d6fa3;
+    --map-token: #3d6fa3;
+    --map-token-halo: rgb(61 111 163 / 0.2);
+    --map-token-ring: #ffffff;
+    --map-badge-bg: #ffffff;
+    --map-badge-border: rgb(61 111 163 / 0.38);
+    --map-badge-text: #181c22;
+  }
+
+  .tactical-door-pivot {
+    transform-origin: 0 0;
+    transition: transform 0.52s var(--ease-expo);
+  }
+
+  .tactical-door-leaf {
+    stroke: var(--map-door);
+    transition: stroke 0.38s var(--ease-smooth);
+  }
+
+  .tactical-door-glow {
+    opacity: 0.22;
+    transition: opacity 0.25s var(--ease-smooth);
+    animation: door-breathe 2.6s ease-in-out infinite;
+  }
+
+  .tactical-door-hotspot:hover .tactical-door-glow,
+  .tactical-door-hotspot:focus-visible .tactical-door-glow {
+    opacity: 0.78;
+    animation: none;
+  }
+
+  .tactical-door-focus {
+    opacity: 0;
+    transition: opacity 0.2s var(--ease-smooth);
+  }
+
+  .tactical-door-hotspot:focus-visible .tactical-door-focus {
+    opacity: 1;
+  }
+
+  .tactical-vision-pierce {
+    opacity: 0;
+    transform-box: view-box;
+    transform-origin: 244px 84px;
+    transform: scaleX(0.92);
+    transition:
+      opacity 0.45s var(--ease-smooth),
+      transform 0.52s var(--ease-expo);
+  }
+
+  .tactical-fog {
+    opacity: 1;
+    transition: opacity 0.46s var(--ease-smooth);
+  }
+
+  .tactical-chamber-secrets {
+    opacity: 0;
+    transform: translateX(-4px);
+    transition:
+      opacity 0.4s var(--ease-smooth),
+      transform 0.46s var(--ease-expo);
+  }
+
+  .tactical-path-ext,
+  .tactical-waypoint-open {
+    opacity: 0;
+    transition: opacity 0.4s var(--ease-smooth);
+  }
+
+  .tactical-waypoint-closed {
+    opacity: 1;
+    transition: opacity 0.3s var(--ease-smooth);
+  }
+
+  .tactical-alert-ping {
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+  }
+
+  .tactical-map[data-door-open='true'] .tactical-door-pivot {
+    transform: rotate(-72deg);
+  }
+
+  .tactical-map[data-door-open='true'] .tactical-door-leaf {
+    stroke: var(--map-door-open);
+  }
+
+  .tactical-map[data-door-open='true'] .tactical-door-glow {
+    opacity: 0;
+    animation: none;
+  }
+
+  .tactical-map[data-door-open='true']
+    .tactical-door-hotspot:hover
+    .tactical-door-glow,
+  .tactical-map[data-door-open='true']
+    .tactical-door-hotspot:focus-visible
+    .tactical-door-glow {
+    opacity: 0.45;
+  }
+
+  .tactical-map[data-door-open='true'] .tactical-vision-pierce {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+
+  .tactical-map[data-door-open='true'] .tactical-fog {
+    opacity: 0;
+  }
+
+  .tactical-map[data-door-open='true'] .tactical-chamber-secrets {
+    opacity: 1;
+    transform: translateX(0);
+    transition-delay: 0.1s;
+  }
+
+  .tactical-map[data-door-open='true'] .tactical-path-ext,
+  .tactical-map[data-door-open='true'] .tactical-waypoint-open {
+    opacity: 1;
+    transition-delay: 0.12s;
+  }
+
+  .tactical-map[data-door-open='true'] .tactical-waypoint-closed {
+    opacity: 0;
+  }
+
+  .tactical-map[data-door-open='true'] .tactical-alert-ping {
+    animation: alert-ping 2.2s var(--ease-smooth) infinite;
+  }
+
+  .tactical-path {
+    animation: path-march 1.8s linear infinite;
+  }
+
+  @keyframes path-march {
+    to {
+      stroke-dashoffset: -16;
+    }
+  }
+
+  @keyframes door-breathe {
+    0%,
+    100% {
+      opacity: 0.16;
+    }
+    50% {
+      opacity: 0.46;
+    }
+  }
+
+  @keyframes alert-ping {
+    0% {
+      opacity: 0.72;
+      transform: scale(0.8);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.9);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tactical-path,
+    .tactical-door-glow,
+    .tactical-alert-ping {
+      animation: none;
+    }
+
+    .tactical-door-pivot,
+    .tactical-door-leaf,
+    .tactical-door-glow,
+    .tactical-door-focus,
+    .tactical-vision-pierce,
+    .tactical-fog,
+    .tactical-chamber-secrets,
+    .tactical-path-ext,
+    .tactical-waypoint-open,
+    .tactical-waypoint-closed {
+      transition: none;
+    }
+  }
+
+  .community-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: radial-gradient(
+      240px circle at 100% 0%,
+      color-mix(in srgb, var(--color-accent) 12%, transparent),
+      transparent 70%
+    );
+  }
+</style>
+
+<script>
+  let controller: AbortController | undefined;
+
+  function initFeatureBento() {
+    controller?.abort();
+    controller = undefined;
+
+    document
+      .querySelectorAll<HTMLImageElement>('[data-bento-cover]')
+      .forEach((image) => {
+        if (image.complete && image.naturalWidth === 0) {
+          image.hidden = true;
+        }
+      });
+
+    const maps = document.querySelectorAll<HTMLElement>('[data-tactical-map]');
+    const cards = document.querySelectorAll<HTMLElement>('[data-bento-card]');
+    if (!maps.length && !cards.length) return;
+
+    controller = new AbortController();
+    const { signal } = controller;
+
+    maps.forEach((mapEl) => {
+      const toggleBtn = mapEl.querySelector<HTMLButtonElement>(
+        '[data-map-door-toggle]',
+      );
+      const doorHotspot = mapEl.querySelector<SVGGElement>(
+        '[data-map-door-hotspot]',
+      );
+      const distanceEl = mapEl.querySelector<SVGTextElement>(
+        '[data-map-distance]',
+      );
+      const statusEl = mapEl.querySelector<HTMLElement>('[data-map-status]');
+
+      const setDoorOpen = (open: boolean) => {
+        const value = String(open);
+        mapEl.dataset.doorOpen = value;
+        toggleBtn?.setAttribute('aria-pressed', value);
+        doorHotspot?.setAttribute('aria-pressed', value);
+        if (distanceEl) {
+          distanceEl.textContent = open ? '19m' : '12m';
+        }
+        if (statusEl) {
+          statusEl.textContent = open
+            ? '视野已穿透密室 · 发现古老石箱与微弱异动'
+            : '视线被石门阻挡 · 点击石门或按钮推开';
+        }
+      };
+
+      const toggleDoor = () => {
+        setDoorOpen(mapEl.dataset.doorOpen !== 'true');
+      };
+
+      toggleBtn?.addEventListener('click', toggleDoor, { signal });
+      doorHotspot?.addEventListener('click', toggleDoor, { signal });
+      doorHotspot?.addEventListener(
+        'keydown',
+        (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            toggleDoor();
+          }
+        },
+        { signal },
+      );
+    });
+
+    if (
+      !cards.length ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      !window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    ) {
+      return;
+    }
+
+    cards.forEach((card) => {
+      card.addEventListener(
+        'pointermove',
+        (event) => {
+          if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') {
+            return;
+          }
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+          card.style.setProperty('--my', `${event.clientY - rect.top}px`);
+        },
+        { passive: true, signal },
+      );
+    });
+  }
+
+  document.addEventListener('astro:page-load', initFeatureBento);
+  document.addEventListener('astro:before-swap', () => {
+    controller?.abort();
+    controller = undefined;
+  });
+</script>

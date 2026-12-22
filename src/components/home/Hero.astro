@@ -1,11 +1,15 @@
 ---
-import { downloads, site } from '../../data/site';
+import { downloads, modulesHref, site } from '../../data/site';
 import HeroBackdrop from './HeroBackdrop.astro';
 import HeroScreenshots from './HeroScreenshots.astro';
 
 const features = [
   { label: '本地运行', path: 'M4 4h16v12H4z M8 20h8 M12 16v4' },
-  { label: '开源', path: 'm8 7-5 5 5 5 m8-10 5 5-5 5 m-3-14-2 18' },
+  { label: '开源免费', path: 'm8 7-5 5 5 5 m8-10 5 5-5 5 m-3-14-2 18' },
+  {
+    label: '多人联机',
+    path: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75',
+  },
   { label: '自由规则', path: 'M4 7h9 m4 0h3 M4 17h3 m4 0h9 M13 4v6 M7 14v6' },
 ];
 ---
@@ -17,13 +21,37 @@ const features = [
 >
   <HeroBackdrop />
 
-  <div class="shell relative grid gap-10 pt-32 pb-12 sm:gap-12 sm:pt-36 sm:pb-16 lg:gap-14 lg:pt-36 lg:pb-20">
+  <div class="shell relative grid gap-10 pt-28 pb-12 sm:gap-12 sm:pt-32 sm:pb-16 lg:gap-14 lg:pt-34 lg:pb-20">
     <div class="relative z-10 mx-auto w-full max-w-200 text-center">
+      <div class="mb-6 flex justify-center" data-intro style="--intro-order: 0">
+        <a
+          href="/releases/"
+          class="group inline-flex items-center gap-2.5 rounded-full border border-line bg-surface/80 px-3.5 py-1.5 text-xs text-muted backdrop-blur-sm transition-colors hover:border-accent/45 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+        >
+          <span class="relative flex size-2 shrink-0" aria-hidden="true">
+            <span class="absolute inline-flex size-full animate-ping rounded-full bg-accent/65 opacity-75"></span>
+            <span class="relative inline-flex size-2 rounded-full bg-accent"></span>
+          </span>
+          <span class="font-mono font-medium text-foreground">
+            {site.version}
+          </span>
+          <span class="h-3 w-px bg-line" aria-hidden="true"></span>
+          <span>支持多人联机与战术地图</span>
+          <span
+            class="text-subtle transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-accent"
+            aria-hidden="true"
+          >
+            →
+          </span>
+        </a>
+      </div>
+
       <h1
         id="hero-title"
         class="font-display text-[clamp(2.25rem,5vw,4rem)] leading-[1.3] font-semibold tracking-tight"
         data-hero-title
         data-intro
+        style="--intro-order: 0"
       >
         {site.sloganLines.map((line, index) => (
           <span class:list={['block', { 'hero-title-tail': index > 0 }]}>
@@ -35,6 +63,7 @@ const features = [
       <p
         class="mx-auto mt-5 max-w-[40rem] text-[0.95rem] leading-8 text-muted sm:text-base"
         data-intro
+        style="--intro-order: 1"
       >
         TARP 是一款由 AI 主持的文字角色扮演应用。你描述角色的行动后，AI
         主持查阅模组资料、调用工具，并将行动带来的变化保存到文档中。
@@ -43,28 +72,56 @@ const features = [
       <div
         class="relative z-20 mt-7 flex flex-wrap items-center justify-center gap-3"
         data-intro
+        style="--intro-order: 2"
       >
-        <div class="group/download relative">
-          <a
-            href="#downloads"
-            data-download-primary
-            class="inline-flex h-13 items-center justify-center gap-2.5 rounded-lg bg-foreground px-6 text-[0.95rem] font-medium text-canvas transition-colors hover:bg-foreground/85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
-          >
-            <svg
-              class="size-4 shrink-0"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.7"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
+        <div class="group/download relative" data-download-menu>
+          <div class="inline-flex h-12 items-stretch rounded-xl bg-foreground text-canvas shadow-[0_12px_28px_-14px_var(--color-shadow)]">
+            <a
+              href="#downloads"
+              data-download-primary
+              class="inline-flex items-center justify-center gap-2.5 rounded-l-xl pl-5 pr-4 text-[0.95rem] font-medium transition-colors hover:bg-canvas/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
             >
-              <path d="M12 3v12 m-5-5 5 5 5-5 M4 16v5h16v-5" />
-            </svg>
-            <span>立即下载</span>
-          </a>
-          <div class="pointer-events-none invisible absolute top-full left-1/2 z-30 w-80 -translate-x-1/2 max-w-[calc(100vw-3rem)] translate-y-1 pt-3 opacity-0 transition-[opacity,translate,visibility] duration-200 group-hover/download:pointer-events-auto group-hover/download:visible group-hover/download:translate-y-0 group-hover/download:opacity-100 group-focus-within/download:pointer-events-auto group-focus-within/download:visible group-focus-within/download:translate-y-0 group-focus-within/download:opacity-100 motion-reduce:transition-none">
+              <svg
+                class="size-4 shrink-0"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 3v12 m-5-5 5 5 5-5 M4 16v5h16v-5" />
+              </svg>
+              <span>立即下载</span>
+            </a>
+            <button
+              type="button"
+              data-download-toggle
+              aria-expanded="false"
+              aria-controls="downloads-panel"
+              aria-label="选择下载平台与加速设置"
+              class="inline-flex cursor-pointer items-center justify-center rounded-r-xl border-l border-canvas/15 px-3 transition-colors hover:bg-canvas/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+            >
+              <svg
+                class="size-4 transition-transform duration-200 group-data-open/download:rotate-180 motion-reduce:transition-none"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+          </div>
+
+          <div
+            id="downloads-panel"
+            class="pointer-events-none invisible absolute top-full left-1/2 z-30 w-80 max-w-[calc(100vw-3rem)] -translate-x-1/2 translate-y-1 pt-3 opacity-0 transition-[opacity,translate,visibility] duration-200 group-hover/download:pointer-events-auto group-hover/download:visible group-hover/download:translate-y-0 group-hover/download:opacity-100 group-focus-within/download:pointer-events-auto group-focus-within/download:visible group-focus-within/download:translate-y-0 group-focus-within/download:opacity-100 group-data-open/download:pointer-events-auto group-data-open/download:visible group-data-open/download:translate-y-0 group-data-open/download:opacity-100 motion-reduce:transition-none"
+          >
             <div class="rounded-2xl border border-line bg-surface p-2 text-left shadow-[0_24px_64px_-20px_var(--color-shadow),0_4px_12px_-6px_var(--color-shadow)]">
               <div class="flex items-center justify-between px-3 pt-2 pb-3">
                 <span class="text-[11px] font-medium tracking-wide text-subtle">
@@ -146,12 +203,35 @@ const features = [
             </div>
           </div>
         </div>
+
+        <a
+          href={modulesHref}
+          class="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-line bg-surface/75 px-5 text-[0.95rem] font-medium text-foreground backdrop-blur-sm transition-colors hover:border-accent/50 hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+        >
+          <svg
+            class="size-4 shrink-0 text-muted"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          </svg>
+          <span>浏览模组库</span>
+        </a>
       </div>
 
       <ul
         class="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-sm text-muted sm:gap-x-6"
         aria-label="产品特性"
         data-intro
+        style="--intro-order: 3"
       >
         {features.map((feature) => (
           <li class="inline-flex items-center gap-2">
@@ -199,9 +279,18 @@ const features = [
 </style>
 
 <script>
+  let cleanupHeroDownload: (() => void) | undefined;
+
   document.addEventListener('astro:page-load', () => {
+    cleanupHeroDownload?.();
+    cleanupHeroDownload = undefined;
+
+    const menu = document.querySelector<HTMLElement>('[data-download-menu]');
     const primary = document.querySelector<HTMLAnchorElement>(
       '[data-download-primary]',
+    );
+    const toggle = document.querySelector<HTMLButtonElement>(
+      '[data-download-toggle]',
     );
     const accelerated = document.querySelector<HTMLInputElement>(
       '[data-download-accelerated]',
@@ -209,6 +298,19 @@ const features = [
     const platformLinks = document.querySelectorAll<HTMLAnchorElement>(
       '[data-download-platform]',
     );
+
+    if (!menu || !primary) return;
+
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    function setOpen(open: boolean) {
+      if (!menu) return;
+      if (open) menu.setAttribute('data-open', '');
+      else menu.removeAttribute('data-open');
+      toggle?.setAttribute('aria-expanded', String(open));
+    }
+
     const userAgent = navigator.userAgent;
     const platform = /Android|iPhone|iPad|iPod|Mobile/i.test(userAgent)
       ? undefined
@@ -228,18 +330,19 @@ const features = [
     function updateDownloadRoute() {
       platformLinks.forEach((link) => {
         const direct = link.dataset.downloadDirect;
-        if (direct)
+        if (direct) {
           link.href = accelerated?.checked
             ? `https://gh-proxy.com/${direct}`
             : direct;
+        }
       });
       if (primary && download) primary.href = download.href;
     }
 
-    accelerated?.addEventListener('change', updateDownloadRoute);
+    accelerated?.addEventListener('change', updateDownloadRoute, { signal });
     updateDownloadRoute();
 
-    if (primary && download) {
+    if (download) {
       primary.href = download.href;
       const current = download.closest('[data-download-option]');
       if (current) {
@@ -248,10 +351,57 @@ const features = [
       }
       primary.setAttribute('aria-label', `立即下载 TARP · ${platform}`);
     } else {
-      primary?.addEventListener('click', (event) => {
-        event.preventDefault();
-        primary.focus();
-      });
+      primary.addEventListener(
+        'click',
+        (event) => {
+          event.preventDefault();
+          setOpen(!menu.hasAttribute('data-open'));
+        },
+        { signal },
+      );
     }
+
+    toggle?.addEventListener(
+      'click',
+      (event) => {
+        event.stopPropagation();
+        setOpen(!menu.hasAttribute('data-open'));
+      },
+      { signal },
+    );
+
+    platformLinks.forEach((link) => {
+      link.addEventListener('click', () => setOpen(false), { signal });
+    });
+
+    document.addEventListener(
+      'click',
+      (event) => {
+        if (
+          menu.hasAttribute('data-open') &&
+          event.target instanceof Node &&
+          !menu.contains(event.target)
+        ) {
+          setOpen(false);
+        }
+      },
+      { signal },
+    );
+
+    document.addEventListener(
+      'keydown',
+      (event) => {
+        if (event.key === 'Escape' && menu.hasAttribute('data-open')) {
+          setOpen(false);
+          toggle?.focus();
+        }
+      },
+      { signal },
+    );
+
+    cleanupHeroDownload = () => controller.abort();
+    document.addEventListener('astro:before-swap', cleanupHeroDownload, {
+      once: true,
+    });
   });
 </script>

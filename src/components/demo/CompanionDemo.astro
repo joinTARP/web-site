@@ -1,0 +1,250 @@
+---
+// 档位、文案与交互对照 tarp/apps/desktop/src/shared/companion-initiative.ts
+// 和 tarp/apps/desktop/src/renderer/src/features/sessions/CompanionInitiativeSettings.tsx。
+const options = [
+  {
+    id: 'reserved',
+    label: '克制',
+    summary: '很少开口，只在被交谈、遇险或自己的行动轮回应。',
+    prompt:
+      '很少主动开口。只有被直接交谈、轮到自己行动，或同伴面临明确危险时才回应。其余时候保持沉默，把发言和决定留给真人。被点名时认真回应，不要重复已经说过的话。',
+  },
+  {
+    id: 'natural',
+    label: '自然',
+    summary: '场面相关时参与，没有新的贡献就保持沉默。',
+    prompt:
+      '当新场景与你的角色经验或目标有关、队伍讨论计划、有人与你交谈或有人遇险时，可以主动开口；战斗轮到你时声明角色的行动。可以有主见、犹豫或反对，但不要抢走真人的决定权。被 @ 点名时认真回应。避免重复已经表达的观点，没有新的贡献就保持沉默，不要每轮都说话。遇到正在等真人作重要决定的节点，除非被点名或必须警告，否则保持沉默。',
+  },
+  {
+    id: 'active',
+    label: '积极',
+    summary: '更常给出看法、提醒和一个具体建议。',
+    prompt:
+      '更积极地参与讨论：对新场景、线索、计划和同伴的处境给出看法，可以提问、提醒风险或提出一个具体建议。战斗轮到你时声明自己的行动。仍把最终决定留给真人，不替他们行动，也不抢着回应每一句话。被点名时认真回应，避免重复已经表达的观点。',
+  },
+  {
+    id: 'eager',
+    label: '活跃',
+    summary: '几乎每次新信息都会反应，并帮助推进事情。',
+    prompt:
+      '几乎每次出现新信息都参与：说出自己的反应，追问关键细节，帮助推进计划，并在合适时声明角色的下一步行动。扮演角色时遵循其性格，不垄断对话，不替真人作决定，也不重复刚说过的话。被点名时认真回应。',
+  },
+  {
+    id: 'custom',
+    label: '自定义',
+    summary: '自行设定队友何时发言、如何参与讨论。',
+    prompt: '',
+  },
+] as const;
+
+const defaultIndex = 1;
+const defaultOption = options[defaultIndex];
+---
+
+<div
+  class="surface-card relative rounded-xl p-5 text-sm text-foreground"
+  aria-label="苏棠互动主动性设置预览"
+  data-companion-demo
+  data-options={JSON.stringify(options)}
+>
+  <header class="flex flex-col gap-1.5">
+    <h4 class="text-base leading-none font-medium">设置苏棠</h4>
+    <p class="text-xs text-muted">修改将在这名队友下次发言时生效。</p>
+  </header>
+
+  <form class="mt-5" aria-labelledby="companion-demo-heading" data-demo-form>
+    <h5 id="companion-demo-heading" class="text-sm font-medium">
+      互动主动性
+    </h5>
+    <p class="mt-1 text-xs leading-5 text-muted">调整队友主动发言的频率。</p>
+
+    <div class="mt-4">
+      <div class="relative mx-[10%] h-8">
+        <div class="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-surface-active">
+          <div
+            class="h-full rounded-full bg-accent transition-[width] duration-200 ease-out"
+            style="width: 25%"
+            data-demo-fill
+          />
+          <div
+            class="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground shadow-sm ring-2 ring-accent/40 transition-[left] duration-200 ease-out"
+            style="left: 25%"
+            data-demo-thumb
+          />
+        </div>
+        <input
+          type="range"
+          class="absolute inset-0 z-10 h-full w-full cursor-pointer appearance-none opacity-0"
+          min="0"
+          max={options.length - 1}
+          step="1"
+          value={defaultIndex}
+          aria-labelledby="companion-demo-heading"
+          aria-valuetext={`${defaultOption.label}。${defaultOption.summary}`}
+          data-demo-range
+        />
+      </div>
+      <div class="mt-1 grid grid-cols-5">
+        {options.map((item, index) => (
+          <button
+            type="button"
+            class="cursor-pointer rounded px-0.5 py-1 text-center text-xs text-muted transition-colors hover:text-foreground aria-pressed:font-medium aria-pressed:text-foreground"
+            aria-pressed={index === defaultIndex ? 'true' : 'false'}
+            data-demo-level={index}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <p class="mt-3 min-h-10 text-xs leading-5 text-muted" data-demo-summary>
+      {defaultOption.summary}
+    </p>
+
+    <div class="mt-3">
+      <label for="companion-demo-prompt" class="text-sm font-medium">
+        互动指导
+      </label>
+      <textarea
+        id="companion-demo-prompt"
+        class="mt-2 block h-28 w-full resize-none overflow-y-auto rounded-lg border border-line bg-canvas/70 px-3 py-2 text-xs leading-6 text-foreground/90 transition-colors outline-none placeholder:text-subtle focus-visible:border-accent read-only:text-muted aria-invalid:border-danger"
+        maxlength="2000"
+        readonly
+        placeholder="例如：只在被点名、遇险或轮到自己行动时开口，其余时候保持沉默。"
+        data-demo-prompt
+      >{defaultOption.prompt}</textarea>
+    </div>
+
+    <div class="mt-3 flex items-center gap-3">
+      <button
+        type="submit"
+        disabled
+        class="inline-flex h-8 cursor-pointer items-center justify-center rounded-lg bg-foreground px-3.5 text-xs font-medium text-canvas transition-colors hover:bg-foreground/85 disabled:pointer-events-none disabled:opacity-45"
+        data-demo-save
+      >
+        保存
+      </button>
+      <p role="status" class="text-xs text-success" hidden data-demo-saved>
+        已保存
+      </p>
+    </div>
+
+    <p class="mt-2 min-h-5 text-xs leading-5 text-danger" data-demo-error />
+  </form>
+</div>
+
+<script>
+  type DemoOption = {
+    id: string;
+    label: string;
+    summary: string;
+    prompt: string;
+  };
+
+  function initCompanionDemo() {
+    document
+      .querySelectorAll<HTMLElement>('[data-companion-demo]')
+      .forEach((root) => {
+        if (root.dataset.bound === 'true') return;
+        root.dataset.bound = 'true';
+
+        const options: DemoOption[] = JSON.parse(root.dataset.options || '[]');
+        if (!options.length) return;
+
+        const form = root.querySelector<HTMLFormElement>('[data-demo-form]')!;
+        const range =
+          root.querySelector<HTMLInputElement>('[data-demo-range]')!;
+        const fill = root.querySelector<HTMLElement>('[data-demo-fill]')!;
+        const thumb = root.querySelector<HTMLElement>('[data-demo-thumb]')!;
+        const summary = root.querySelector<HTMLElement>('[data-demo-summary]')!;
+        const promptInput =
+          root.querySelector<HTMLTextAreaElement>('[data-demo-prompt]')!;
+        const saveButton =
+          root.querySelector<HTMLButtonElement>('[data-demo-save]')!;
+        const savedNotice =
+          root.querySelector<HTMLElement>('[data-demo-saved]')!;
+        const errorText = root.querySelector<HTMLElement>('[data-demo-error]')!;
+        const levelButtons = Array.from(
+          root.querySelectorAll<HTMLButtonElement>('[data-demo-level]'),
+        );
+
+        let savedIndex = 1;
+        let savedCustomPrompt = '';
+        let currentIndex = 1;
+        let customPrompt = '';
+        let showSaved = false;
+
+        function render() {
+          const option = options[currentIndex];
+          const custom = option.id === 'custom';
+          const percent = `${(currentIndex / (options.length - 1)) * 100}%`;
+          const customMissing = custom && !customPrompt.trim();
+          const valid = customPrompt.trim().length <= 2000;
+          const changed =
+            currentIndex !== savedIndex ||
+            (custom && customPrompt.trim() !== savedCustomPrompt);
+
+          range.value = String(currentIndex);
+          range.setAttribute(
+            'aria-valuetext',
+            `${option.label}。${option.summary}`,
+          );
+          fill.style.width = percent;
+          thumb.style.left = percent;
+          summary.textContent = option.summary;
+
+          levelButtons.forEach((button, index) => {
+            button.setAttribute(
+              'aria-pressed',
+              index === currentIndex ? 'true' : 'false',
+            );
+          });
+
+          promptInput.readOnly = !custom;
+          promptInput.value = custom ? customPrompt : option.prompt;
+          promptInput.setAttribute('aria-invalid', String(customMissing));
+          saveButton.disabled = !changed || !valid || customMissing;
+          savedNotice.hidden = !showSaved || changed;
+          errorText.textContent = customMissing ? '请填写互动指导。' : '';
+        }
+
+        function choose(index: number) {
+          if (index < 0 || index >= options.length) return;
+          currentIndex = index;
+          showSaved = false;
+          render();
+        }
+
+        range.addEventListener('input', () => choose(Number(range.value)));
+        levelButtons.forEach((button, index) => {
+          button.addEventListener('click', () => choose(index));
+        });
+        promptInput.addEventListener('input', () => {
+          if (options[currentIndex]?.id !== 'custom') return;
+          customPrompt = promptInput.value;
+          showSaved = false;
+          render();
+        });
+        form.addEventListener('submit', (event) => {
+          event.preventDefault();
+          const custom = options[currentIndex]?.id === 'custom';
+          const trimmed = customPrompt.trim();
+          if (custom && (!trimmed || trimmed.length > 2000)) return;
+          savedIndex = currentIndex;
+          if (custom) {
+            savedCustomPrompt = trimmed;
+            customPrompt = trimmed;
+          }
+          showSaved = true;
+          render();
+        });
+
+        render();
+      });
+  }
+
+  initCompanionDemo();
+  document.addEventListener('astro:page-load', initCompanionDemo);
+</script>
