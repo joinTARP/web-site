@@ -22,28 +22,6 @@ document.addEventListener('astro:page-load', () => {
     });
 
   document
-    .querySelectorAll<HTMLButtonElement>('[data-copy-repository]')
-    .forEach((button) => {
-      button.addEventListener(
-        'click',
-        async () => {
-          const result = button
-            .closest('[data-module-import-help]')
-            ?.querySelector('[data-module-copy-result]');
-          try {
-            await navigator.clipboard.writeText(button.dataset.copyRepository!);
-            if (result)
-              result.textContent = '已复制，可在桌面端“导入模组 → Git”中粘贴。';
-          } catch {
-            if (result)
-              result.textContent = `请手动复制：${button.dataset.copyRepository}`;
-          }
-        },
-        { signal },
-      );
-    });
-
-  document
     .querySelectorAll<HTMLImageElement>(
       '[data-module-cover], [data-module-avatar]',
     )

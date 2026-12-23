@@ -8,6 +8,7 @@ import {
   moduleFileUrl,
   moduleCoverUrl,
   catalogSchema,
+  releasePackageUrl,
 } from '../src/lib/modules.ts';
 
 const directory = new URL('../src/data/modules/', import.meta.url);
@@ -33,13 +34,34 @@ for (const source of sources) {
   if (repositories.has(source.repository.toLowerCase()))
     throw new Error(`重复收录：${source.repository}`);
   repositories.add(source.repository.toLowerCase());
+  const tag = source.release && `v${source.release.version}`;
+  if (source.release) {
+    const url = `https://api.github.com/repos/${source.repository}/releases/tags/${tag}`;
+    const release = await (await fetchSource(url)).json();
+    const asset = release.assets?.find(
+      (candidate) =>
+        candidate.browser_download_url ===
+          releasePackageUrl(source.repository, source.release.version) &&
+        candidate.state === 'uploaded' &&
+        candidate.digest === `sha256:${source.release.sha256}`,
+    );
+    if (
+      release.draft ||
+      !release.published_at ||
+      release.tag_name !== tag ||
+      !asset
+    )
+      throw new Error(
+        `未找到已发布且校验值匹配的模组包：${source.repository} ${tag}`,
+      );
+  }
   const { stdout } = await run(
     'git',
     [
       'ls-remote',
       '--exit-code',
       `https://github.com/${source.repository}.git`,
-      'HEAD',
+      ...(tag ? [`refs/tags/${tag}`, `refs/tags/${tag}^{}`] : ['HEAD']),
     ],
     { timeout: 30_000 },
   );
@@ -52,7 +74,9 @@ for (const source of sources) {
         return [ref, sha];
       }),
   );
-  const resolved = refs.get('HEAD');
+  const resolved = tag
+    ? (refs.get(`refs/tags/${tag}^{}`) ?? refs.get(`refs/tags/${tag}`))
+    : refs.get('HEAD');
   const revision = catalogSchema.element.shape.revision.parse(resolved);
   const content = await (
     await fetchSource(moduleFileUrl(source.repository, revision, source.file))
@@ -62,6 +86,8 @@ for (const source of sources) {
       ? Bun.TOML.parse(content)
       : JSON.parse(content),
   );
+  if (source.release && metadata.version !== source.release.version)
+    throw new Error(`模组配置版本与 Release 不符：${source.repository} ${tag}`);
   moduleCoverUrl(source.repository, revision, metadata.cover);
   modules.push({ ...source, revision, metadata });
   console.log(`已读取：${metadata.name}（${revision.slice(0, 7)}）`);

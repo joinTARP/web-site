@@ -5,6 +5,8 @@ import {
   moduleCoverUrl,
   catalogSchema,
   moduleImportUrl,
+  moduleSourceZipUrl,
+  releasePackageUrl,
 } from './modules';
 
 const repository = 'joinTARP/example';
@@ -64,13 +66,26 @@ describe('模组收录', () => {
   });
 });
 
-test('一键导入链接携带仓库与官网快照，不指定下载分支', () => {
-  const link = new URL(moduleImportUrl(repository, revision));
+test('一键导入固定 Release 版本与校验值，源码 ZIP 固定提交', () => {
+  const release = { version: '1.2.3', sha256: 'a'.repeat(64) };
+  const link = new URL(moduleImportUrl(repository, release));
   expect(link.protocol).toBe('tarp:');
   expect(link.hostname).toBe('import');
-  expect(link.searchParams.get('repository')).toBe(repository);
-  expect(link.searchParams.get('revision')).toBe(revision);
-  expect(link.searchParams.has('ref')).toBe(false);
-  expect(() => moduleImportUrl('../unsafe', revision)).toThrow();
-  expect(() => moduleImportUrl(repository, 'main')).toThrow();
+  expect(Object.fromEntries(link.searchParams)).toEqual({
+    repository,
+    ...release,
+  });
+  expect(releasePackageUrl(repository, release.version)).toBe(
+    `https://github.com/${repository}/releases/download/v1.2.3/example-v1.2.3.tarp`,
+  );
+  expect(moduleSourceZipUrl(repository, revision)).toBe(
+    `https://github.com/${repository}/archive/${revision}.zip`,
+  );
+  expect(() => moduleImportUrl('../unsafe', release)).toThrow();
+  expect(() =>
+    moduleImportUrl(repository, { ...release, version: 'main' }),
+  ).toThrow();
+  expect(() =>
+    moduleImportUrl(repository, { ...release, sha256: revision }),
+  ).toThrow();
 });

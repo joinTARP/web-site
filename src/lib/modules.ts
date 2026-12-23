@@ -1,10 +1,19 @@
 import { z } from 'astro/zod';
 
+const releaseSchema = z.strictObject({
+  version: z
+    .string()
+    .max(32)
+    .regex(/^(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}$/),
+  sha256: z.string().regex(/^[a-f0-9]{64}$/),
+});
+
 export const moduleSourceSchema = z.object({
   repository: z
     .string()
     .regex(/^[a-z\d][a-z\d-]{0,38}\/[\w.-]{1,100}$/i)
     .refine((value) => !/^\.+$/.test(value.split('/')[1]!)),
+  release: releaseSchema.optional(),
   file: z.enum(['module.json', 'module.toml']),
   testedWith: z.string().trim().min(1).optional(),
 });
@@ -55,14 +64,23 @@ export function moduleCoverUrl(
   return moduleFileUrl(repository, revision, cover);
 }
 
-/** 官网版本仅用于下载完成后的差异提醒，导入始终取默认分支最新内容。 */
-export function moduleImportUrl(repository: string, revision?: string) {
+export function releasePackageUrl(repository: string, version: string) {
+  const name = repository.split('/')[1];
+  return `https://github.com/${repository}/releases/download/v${version}/${name}-v${version}.tarp`;
+}
+
+export function moduleImportUrl(
+  repository: string,
+  release: z.infer<typeof releaseSchema>,
+) {
   const source = moduleSourceSchema.parse({ repository, file: 'module.toml' });
-  const params = new URLSearchParams({ repository: source.repository });
-  if (revision)
-    params.set(
-      'revision',
-      catalogSchema.element.shape.revision.parse(revision),
-    );
+  const params = new URLSearchParams({
+    repository: source.repository,
+    ...releaseSchema.parse(release),
+  });
   return `tarp://import?${params}`;
+}
+
+export function moduleSourceZipUrl(repository: string, revision: string) {
+  return `https://github.com/${repository}/archive/${revision}.zip`;
 }
